@@ -17,7 +17,6 @@ export default function CollegeDashboard() {
     departmentBreakdown: {},
   });
   const [recentDrives, setRecentDrives] = useState([]);
-  const [recentEvents, setRecentEvents] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,7 +25,6 @@ export default function CollegeDashboard() {
         if (res.success) {
           setStats(res.stats || {});
           setRecentDrives(res.recentDrives || []);
-          setRecentEvents(res.recentEvents || []);
         }
       })
       .catch(err => console.error(err))

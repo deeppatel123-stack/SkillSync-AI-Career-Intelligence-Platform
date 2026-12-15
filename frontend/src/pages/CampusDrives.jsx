@@ -30,12 +30,11 @@ export default function CampusDrives() {
   });
 
   const loadDrives = () => {
-    setLoading(true);
     collegeApi.getDrives()
       .then(res => {
         if (res.success) setDrives(res.drives || []);
       })
-      .catch(err => console.error(err))
+      .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   };
 

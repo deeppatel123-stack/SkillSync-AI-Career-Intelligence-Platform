@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import { aiApi } from '../utils/aiApi';
-import { getSession } from '../utils/userSession';
 import '../styles/ai.css';
 
 function parseItem(text) {
@@ -72,7 +71,7 @@ function recommendationIcon(text) {
 function categoryConfig(category) {
   switch (category) {
     case 'Excellent':
-      return { tagline: 'Your profile demonstrates exceptional quality. You are highly employable and ready for competitive roles.', cls: 'ra-excellent' };
+      return { tagline: 'Your profile covers many of the skills and experiences this tool looks for.', cls: 'ra-excellent' };
     case 'Good':
       return { tagline: 'Your profile demonstrates a solid technical foundation. Focus on a few improvements to become more competitive.', cls: 'ra-good' };
     case 'Average':
@@ -93,11 +92,6 @@ export default function ProfileAnalysis() {
   const [profileIncomplete, setProfileIncomplete] = useState(false);
 
   useEffect(() => {
-    const session = getSession();
-    if (!session) {
-      setProfileLoading(false);
-      return;
-    }
     aiApi.getStudentProfile()
       .then((data) => {
         setProfile(data.data);

@@ -9,40 +9,48 @@ async function scheduleInterview(req, res) {
   try {
     const { applicationId, opportunityId, studentId, scheduledAt, interviewType, meetingLink, interviewerName, notes } = req.body;
 
-    const student = await User.findById(studentId);
+    const scheduledDate = new Date(scheduledAt);
+    if (Number.isNaN(scheduledDate.getTime()) || scheduledDate <= new Date()) {
+      return res.status(400).json({ success: false, message: 'Choose a future interview time' });
+    }
+    const app = applicationId ? await Application.findById(applicationId) : null;
+    if (applicationId && !app) return res.status(404).json({ success: false, message: 'Application not found' });
+    if (app && ((studentId && !app.studentId.equals(studentId)) || (opportunityId && !app.opportunityId.equals(opportunityId)))) {
+      return res.status(400).json({ success: false, message: 'Candidate and opportunity must match the application' });
+    }
+    const jobId = app?.opportunityId || opportunityId;
+    const filter = { _id: jobId };
+    if (req.user.role !== 'superadmin') filter.organizerId = req.user._id;
+    const opportunity = jobId ? await Opportunity.findOne(filter) : null;
+    if (jobId && !opportunity) return res.status(404).json({ success: false, message: 'Opportunity not found' });
+
+    const student = await User.findOne({
+      _id: app?.studentId || studentId, role: 'student', isActive: true,
+      ...(app ? {} : { recruiterVisible: true }),
+    });
     if (!student) return res.status(404).json({ success: false, message: 'Student candidate not found' });
-
-    let jobTitle = 'Position';
-    let opp = null;
-    if (opportunityId) {
-      opp = await Opportunity.findById(opportunityId);
-      if (opp) jobTitle = opp.title;
-    }
-
-    let app = null;
-    if (applicationId) {
-      app = await Application.findById(applicationId);
-      if (app) {
-        app.status = 'interview';
-        await app.save();
-      }
-    }
+    const jobTitle = opportunity?.title || (typeof req.body.jobTitle === 'string' && req.body.jobTitle.trim().slice(0, 120)) || 'Position';
 
     const interview = await Interview.create({
-      opportunityId: opportunityId || null,
-      applicationId: applicationId || null,
+      opportunityId: opportunity?._id || null,
+      applicationId: app?._id || null,
       studentId: student._id,
       companyId: req.user._id,
       companyName: req.user.name,
       studentName: student.name,
       jobTitle,
-      scheduledAt: new Date(scheduledAt),
+      scheduledAt: scheduledDate,
       interviewType: interviewType || 'technical',
       meetingLink: meetingLink || '',
       interviewerName: interviewerName || req.user.name,
       notes: notes || '',
       status: 'scheduled',
     });
+
+    if (app) {
+      app.status = 'interview';
+      await app.save();
+    }
 
     // Notify student
     await Notification.create({
@@ -54,12 +62,11 @@ async function scheduleInterview(req, res) {
     });
 
     if (student.email) {
-      await sendEmail({
+      sendEmail({
         to: student.email,
         subject: `Interview Scheduled with ${req.user.name}`,
         text: `Hi ${student.name}, your ${interviewType} interview for ${jobTitle} with ${req.user.name} is scheduled on ${new Date(scheduledAt).toLocaleString()}. Meeting link: ${meetingLink || 'Will be shared soon'}.`,
-        html: `<p>Hi <strong>${student.name}</strong>,</p><p>Your <strong>${interviewType}</strong> interview for <strong>${jobTitle}</strong> with <strong>${req.user.name}</strong> has been scheduled.</p><p><strong>Date & Time:</strong> ${new Date(scheduledAt).toLocaleString()}</p><p><strong>Meeting Link:</strong> <a href="${meetingLink || '#'}">${meetingLink || 'To be shared'}</a></p>`,
-      });
+      }).catch(() => console.error('Interview email delivery failed'));
     }
 
     res.status(201).json({
@@ -79,10 +86,6 @@ async function getInterviews(req, res) {
       filter.studentId = req.user._id;
     } else if (req.user.role === 'company') {
       filter.companyId = req.user._id;
-    } else if (req.user.role === 'college') {
-      // Find interviews involving students belonging to college
-      const collegeStudents = await User.find({ role: 'student', collegeName: new RegExp(req.user.name, 'i') }).select('_id');
-      filter.studentId = { $in: collegeStudents.map(s => s._id) };
     }
 
     const interviews = await Interview.find(filter).sort({ scheduledAt: 1 });

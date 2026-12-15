@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import SkillSelector from '../components/SkillSelector';
 import ProjectManager from '../components/ProjectManager';
@@ -11,19 +10,13 @@ import '../styles/ai.css';
 const languageOptions = ['English', 'Hindi', 'Gujarati', 'Marathi', 'Tamil', 'Telugu', 'Kannada', 'Bengali', 'Punjabi', 'French', 'German', 'Spanish'];
 
 export default function StudentProfile() {
-  const navigate = useNavigate();
   const currentUser = getSession();
-
-  if (!currentUser || currentUser.role !== 'student') {
-    navigate('/login');
-    return null;
-  }
 
   const [profile, setProfile] = useState({
     name: '', phone: '', dateOfBirth: '', gender: '', address: '', city: '', state: '', country: '',
     collegeName: '', degree: '', branch: '', semester: '', passingYear: '', cgpa: '',
     skills: [], certifications: [], projects: [], internships: [], languages: [],
-    github: '', linkedin: '', portfolio: '', bio: '',
+    github: '', linkedin: '', portfolio: '', bio: '', recruiterVisible: false,
   });
 
   const [loading, setLoading] = useState(true);
@@ -43,6 +36,7 @@ export default function StudentProfile() {
           skills: p.skills || [], certifications: p.certifications || [],
           projects: p.projects || [], internships: p.internships || [], languages: p.languages || [],
           github: p.github || '', linkedin: p.linkedin || '', portfolio: p.portfolio || '', bio: p.bio || '',
+          recruiterVisible: p.recruiterVisible === true,
         });
         setLoading(false);
       })
@@ -315,6 +309,15 @@ export default function StudentProfile() {
               </h5>
               <textarea className="ai-form-input" name="bio" value={profile.bio} onChange={handleChange} rows="3"
                 placeholder="Write a short bio about yourself..." style={{ minHeight: 80 }} />
+
+              <div className="form-check mt-4">
+                <input className="form-check-input" type="checkbox" id="recruiter-visibility"
+                  checked={profile.recruiterVisible}
+                  onChange={(event) => setProfile({ ...profile, recruiterVisible: event.target.checked })} />
+                <label className="form-check-label" htmlFor="recruiter-visibility">
+                  Let recruiters find my profile and send interview invitations
+                </label>
+              </div>
 
               <div className="mt-4 d-flex gap-2">
                 <button type="submit" className="ai-btn-primary" disabled={saving}>

@@ -30,7 +30,7 @@ export default function AdminLogin() {
 
   return (
     <>
-      <AuthNavbar actionLabel="Admin Register" actionTo="/admin/register" actionIcon="bi-person-plus-fill" />
+      <AuthNavbar actionLabel="Member sign in" actionTo="/login" actionIcon="bi-box-arrow-in-right" />
 
       <div className="auth-wrapper">
         <div className="container">
@@ -103,7 +103,7 @@ export default function AdminLogin() {
 
                       <div className="auth-footer">
                         <p>
-                          Don&apos;t have an admin account? <Link to="/admin/register">Register here</Link>
+                          <Link to="/">Back to SkillSync</Link>
                         </p>
                         <p className="mt-2">
                           <Link to="/">← Back to Main Site</Link>

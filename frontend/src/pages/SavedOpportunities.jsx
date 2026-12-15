@@ -6,14 +6,14 @@ import { userApi } from '../utils/api';
 export default function SavedOpportunities() {
   const [opportunities, setOpportunities] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const loadSaved = () => {
-    setLoading(true);
     userApi.getSaved()
       .then(res => {
         if (res.success) setOpportunities(res.opportunities || []);
       })
-      .catch(err => console.error(err))
+      .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   };
 
@@ -26,12 +26,13 @@ export default function SavedOpportunities() {
       .then(res => {
         if (res.success) loadSaved();
       })
-      .catch(err => console.error(err));
+      .catch(err => setError(err.message));
   };
 
   return (
     <AppLayout role="student">
       <div className="container-fluid px-3">
+        {error && <p role="alert" className="alert alert-danger">{error}</p>}
         <div className="d-flex justify-content-between align-items-center mb-4">
           <div>
             <h3 className="fw-bold mb-1"><i className="bi bi-bookmark-star-fill text-warning me-2" />Saved Opportunities</h3>

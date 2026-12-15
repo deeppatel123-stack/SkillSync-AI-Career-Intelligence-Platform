@@ -9,7 +9,7 @@ export default function CandidateSearch() {
   const [skills, setSkills] = useState('');
   const [minCgpa, setMinCgpa] = useState('');
   const [branch, setBranch] = useState('all');
-  const [search, setSearch] = useState('');
+  const [query, setQuery] = useState({ skills: '', minCgpa: '', branch: 'all' });
 
   const [selectedCandidate, setSelectedCandidate] = useState(null);
   const [showScheduleModal, setShowScheduleModal] = useState(false);
@@ -23,23 +23,22 @@ export default function CandidateSearch() {
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
 
-  const loadCandidates = () => {
-    setLoading(true);
-    companyApi.searchCandidates({ skills, minCgpa, branch, search })
-      .then(res => {
-        if (res.success) setCandidates(res.candidates || []);
-      })
-      .catch(err => console.error(err))
-      .finally(() => setLoading(false));
-  };
-
   useEffect(() => {
-    loadCandidates();
-  }, [branch]);
+    let active = true;
+    companyApi.searchCandidates(query)
+      .then(res => {
+        if (active && res.success) setCandidates(res.candidates || []);
+      })
+      .catch(err => { if (active) setError(err.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [query]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    loadCandidates();
+    setError('');
+    setLoading(true);
+    setQuery({ skills, minCgpa, branch });
   };
 
   const handleScheduleInterview = (e) => {
@@ -104,7 +103,12 @@ export default function CandidateSearch() {
 
             <div className="col-md-3">
               <label className="form-label small fw-semibold text-muted">Department / Branch</label>
-              <select className="form-select" value={branch} onChange={e => setBranch(e.target.value)}>
+              <select className="form-select" value={branch} onChange={e => {
+                setBranch(e.target.value);
+                setError('');
+                setLoading(true);
+                setQuery({ skills, minCgpa, branch: e.target.value });
+              }}>
                 <option value="all">All Departments</option>
                 <option value="Computer Science">Computer Science / IT</option>
                 <option value="Electronics">Electronics / ECE</option>
@@ -140,7 +144,7 @@ export default function CandidateSearch() {
 
                   <div className="d-flex justify-content-between small text-muted mb-2 bg-light p-2 rounded">
                     <span>CGPA: <strong className="text-dark">{c.cgpa || 'N/A'}</strong></span>
-                    <span>Graduation: <strong className="text-dark">{c.passingYear || '2026'}</strong></span>
+                      <span>Graduation: <strong className="text-dark">{c.passingYear || 'N/A'}</strong></span>
                   </div>
 
                   <div className="mb-3">

@@ -7,19 +7,14 @@ export default function TodoList() {
   const [filter, setFilter] = useState('');
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => { fetchTasks(); }, [filter]);
-
-  async function fetchTasks() {
-    setLoading(true);
-    try {
-      const data = await taskApi.list(filter);
-      setTasks(data.tasks);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  }
+  useEffect(() => {
+    let active = true;
+    taskApi.list(filter)
+      .then((data) => { if (active) setTasks(data.tasks); })
+      .catch((err) => { if (active) console.error(err); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [filter]);
 
   async function addTask(e) {
     e.preventDefault();

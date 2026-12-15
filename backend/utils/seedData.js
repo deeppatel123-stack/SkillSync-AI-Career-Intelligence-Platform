@@ -8,7 +8,13 @@ const Application = require('../models/Application');
 
 async function seed() {
   try {
+    if (process.env.NODE_ENV === 'production' || process.env.ALLOW_DEMO_SEED !== 'true') {
+      throw new Error('Set ALLOW_DEMO_SEED=true for a disposable local demo database.');
+    }
     await mongoose.connect(process.env.MONGODB_URI);
+    if (!mongoose.connection.name.endsWith('_demo')) {
+      throw new Error('Demo seed requires a database name ending in _demo.');
+    }
     console.log('Connected for seeding...');
 
     await Application.deleteMany({});
@@ -23,6 +29,7 @@ async function seed() {
         email: 'alex@university.edu',
         password,
         role: 'student',
+        recruiterVisible: true,
         phone: '+1 (555) 123-4567',
         bio: 'Passionate computer science student exploring internships and hackathons.',
         location: 'Boston, USA',
@@ -32,12 +39,14 @@ async function seed() {
         email: 'college@edu.com',
         password,
         role: 'college',
+        isVerified: true,
       },
       {
         name: 'Innovate Corp',
         email: 'hr@innovate.com',
         password,
         role: 'company',
+        isVerified: true,
       },
       {
         name: 'Platform Admin',
@@ -50,6 +59,8 @@ async function seed() {
     ]);
 
     const [student, college, company, admin] = users;
+    student.collegeId = college._id;
+    await student.save();
 
     const opportunities = await Opportunity.insertMany([
       {

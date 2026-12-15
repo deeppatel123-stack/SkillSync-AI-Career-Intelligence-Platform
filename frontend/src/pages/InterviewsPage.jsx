@@ -11,14 +11,14 @@ export default function InterviewsPage() {
   const [interviews, setInterviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState('');
+  const [error, setError] = useState('');
 
   const loadInterviews = () => {
-    setLoading(true);
     interviewApi.list()
       .then(res => {
         if (res.success) setInterviews(res.interviews || []);
       })
-      .catch(err => console.error(err))
+      .catch(err => setError(err.message))
       .finally(() => setLoading(false));
   };
 
@@ -34,12 +34,13 @@ export default function InterviewsPage() {
           loadInterviews();
         }
       })
-      .catch(err => console.error(err));
+      .catch(err => setError(err.message));
   };
 
   return (
     <AppLayout role={role}>
       <div className="container-fluid px-3">
+        {error && <p role="alert" className="alert alert-danger">{error}</p>}
         <div className="d-flex justify-content-between align-items-center mb-4">
           <div>
             <h3 className="fw-bold mb-1"><i className="bi bi-calendar-check text-primary me-2" />Scheduled Interviews & Agenda</h3>

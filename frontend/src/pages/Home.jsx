@@ -1,293 +1,94 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import PublicNavbar from '../components/PublicNavbar';
 import Footer from '../components/Footer';
-import { opportunityApi } from '../utils/api';
+import '../styles/landing.css';
+
+const roles = [
+  { id: 'student', title: 'Students', icon: 'mortarboard', description: 'Find internships, jobs and hackathons. Save opportunities and track every application.', action: 'Join as a student' },
+  { id: 'college', title: 'Colleges', icon: 'building', description: 'Run campus drives, share opportunities and follow your students’ placement progress.', action: 'Join as a college' },
+  { id: 'company', title: 'Companies', icon: 'briefcase', description: 'Post openings, review applications and coordinate interviews with early-career candidates.', action: 'Join as a company' },
+];
+
+const tools = [
+  { title: 'Build a résumé', icon: 'file-earmark-text', description: 'Turn your skills, projects and experience into a résumé you can download.' },
+  { title: 'Plan what to learn next', icon: 'signpost-split', description: 'Compare your skills with a target role and explore a learning roadmap.' },
+  { title: 'Track your applications', icon: 'columns-gap', description: 'See what you’ve applied for, check status updates and keep interview details in one place.' },
+];
 
 export default function Home() {
-  const [oppCount, setOppCount] = useState(0);
-
-  useEffect(() => {
-    opportunityApi.count().then((data) => setOppCount(data.count)).catch(() => { });
-  }, []);
-
   return (
-    <>
+    <div className="landing">
+      <a className="landing-skip" href="#main-content">Skip to content</a>
       <PublicNavbar />
-
-      <section className="hero-section">
-        <div className="container">
-          <div className="row align-items-center">
-            <div className="col-lg-7 hero-content">
-              <h1 className="hero-title">
-                Connect. Collaborate.
-                <br /> <span className="gradient-text">Succeed Together.</span>
-              </h1>
-
-              <p className="hero-text">
-                SkillSync bridges Students, Colleges and Companies. Discover amazing opportunities, build your
-                network, and accelerate your career journey with our all-in-one platform.
-              </p>
-
-              <div className="hero-actions">
-                <Link to="/register" className="btn btn-primary btn-lg hero-btn-primary">
-                  <i className="bi bi-rocket-takeoff-fill" /> Get Started Free
+      <main id="main-content">
+        <section className="landing-hero" aria-labelledby="landing-title">
+          <div className="landing-shell landing-hero-inner">
+            <div className="landing-hero-copy">
+              <p className="landing-label"><span /> The campus career platform</p>
+              <h1 id="landing-title">Your career<br className="landing-desktop-break" /> starts <em>here.</em></h1>
+              <p className="landing-intro">Find your first internship or job, build a résumé, and keep track of every application.</p>
+              <div className="landing-actions">
+                <Link to="/register?role=student" className="landing-button landing-button-lime">
+                  Create student account <i className="bi bi-arrow-up-right" aria-hidden="true" />
                 </Link>
-                <Link to="/login" className="btn btn-outline-primary btn-lg hero-btn-outline">
-                  <i className="bi bi-box-arrow-in-right" /> Sign In
+                <a href="#portals" className="landing-button landing-button-outline">
+                  Explore SkillSync <i className="bi bi-arrow-down" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+            <div className="landing-hero-media">
+              <img src="/campus-careers.jpg" alt="University students working together at a laptop" fetchPriority="high" width="1200" height="900" />
+            </div>
+          </div>
+        </section>
+
+        <div className="landing-categories">
+          <ul className="landing-shell" aria-label="Opportunity types">
+            <li><i className="bi bi-briefcase" aria-hidden="true" /> Jobs</li>
+            <li><i className="bi bi-building" aria-hidden="true" /> Internships</li>
+            <li><i className="bi bi-code-slash" aria-hidden="true" /> Hackathons</li>
+            <li><i className="bi bi-calendar3" aria-hidden="true" /> Campus drives</li>
+          </ul>
+        </div>
+
+        <section id="portals" className="landing-shell landing-section" aria-labelledby="portals-title">
+          <div className="landing-section-heading">
+            <h2 id="portals-title">Find your place on SkillSync</h2>
+          </div>
+          <div className="landing-role-grid">
+            {roles.map(({ id, title, icon, description, action }) => (
+              <article key={id} className="landing-role-card">
+                <span className="landing-role-icon"><i className={`bi bi-${icon}`} aria-hidden="true" /></span>
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <Link to={`/register?role=${id}`} className="landing-role-link">
+                  {action} <i className="bi bi-arrow-up-right" aria-hidden="true" />
                 </Link>
-              </div>
-
-              <div className="stats-row">
-                <div className="stat-item">
-                  <h3>{oppCount > 0 ? `${oppCount}` : '0'}</h3>
-                  <p>Active Opportunities</p>
-                </div>
-                <div className="stat-item">
-                  <h3>3 Portals</h3>
-                  <p>Students, Colleges & Companies</p>
-                </div>
-                <div className="stat-item">
-                  <h3>1 Platform</h3>
-                  <p>Career & Placement Ecosystem</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="col-lg-5 hero-cards">
-              <div className="row">
-                <div className="col-6 mb-4">
-                  <div className="float-card card-1">
-                    <div className="icon-wrapper icon-blue">
-                      <i className="bi bi-briefcase-fill" />
-                    </div>
-                    <h4>Jobs</h4>
-                    <p>Full-time Positions</p>
-                  </div>
-                </div>
-                <div className="col-6 mb-4">
-                  <div className="float-card card-2">
-                    <div className="icon-wrapper icon-blue">
-                      <i className="bi bi-building" />
-                    </div>
-                    <h4>Internships</h4>
-                    <p>Gain Experience</p>
-                  </div>
-                </div>
-                <div className="col-6 mb-4">
-                  <div className="float-card card-3">
-                    <div className="icon-wrapper icon-green">
-                      <i className="bi bi-code-slash" />
-                    </div>
-                    <h4>Hackathons</h4>
-                    <p>Compete & Win</p>
-                  </div>
-                </div>
-                <div className="col-6 mb-4">
-                  <div className="float-card card-4">
-                    <div className="icon-wrapper icon-orange">
-                      <i className="bi bi-calendar-event-fill" />
-                    </div>
-                    <h4>Events</h4>
-                    <p>Network & Learn</p>
-                  </div>
-                </div>
-              </div>
-            </div>
+              </article>
+            ))}
           </div>
-        </div>
-      </section>
+        </section>
 
-      <section className="why-section">
-        <div className="container">
-          <div className="text-center mb-5">
-            <h2 className="section-title-large">Why Choose SkillSync?</h2>
-            <p className="section-subtitle-large">Everything you need to succeed in one platform</p>
+        <section id="career-tools" className="landing-tools" aria-labelledby="tools-title">
+          <div className="landing-shell landing-tools-inner">
+            <div>
+              <h2 id="tools-title">Get ready for your first role</h2>
+              <Link to="/register?role=student" className="landing-button landing-button-primary">
+                Create student account <i className="bi bi-arrow-up-right" aria-hidden="true" />
+              </Link>
+            </div>
+            <ul>
+              {tools.map(({ title, icon, description }) => (
+                <li key={title}>
+                  <span className="landing-role-icon"><i className={`bi bi-${icon}`} aria-hidden="true" /></span>
+                  <div><h3>{title}</h3><p>{description}</p></div>
+                </li>
+              ))}
+            </ul>
           </div>
-
-          <div className="row g-4">
-            <div className="col-lg-4 col-md-6">
-              <div className="why-card">
-                <div className="card-icon-wrapper">
-                  <i className="bi bi-person-fill" />
-                </div>
-                <h4>For Students</h4>
-                <p className="card-description">
-                  Browse and apply for hackathons, internships, jobs, and events. Track your applications and stay
-                  updated with real-time notifications.
-                </p>
-                <ul className="benefit-list">
-                  <li>
-                    <i className="bi bi-check-circle-fill" /> Easy application tracking
-                  </li>
-                  <li>
-                    <i className="bi bi-check-circle-fill" /> Personalized recommendations
-                  </li>
-                  <li>
-                    <i className="bi bi-check-circle-fill" /> Direct company connections
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="col-lg-4 col-md-6">
-              <div className="why-card">
-                <div className="card-icon-wrapper">
-                  <i className="bi bi-building" />
-                </div>
-                <h4>For Colleges</h4>
-                <p className="card-description">
-                  Publish academic events, meetups, hackathons, and placement drives. Manage student applications
-                  efficiently.
-                </p>
-                <ul className="benefit-list">
-                  <li>
-                    <i className="bi bi-check-circle-fill" /> Event management tools
-                  </li>
-                  <li>
-                    <i className="bi bi-check-circle-fill" /> Student analytics
-                  </li>
-                  <li>
-                    <i className="bi bi-check-circle-fill" /> Automated notifications
-                  </li>
-                </ul>
-              </div>
-            </div>
-
-            <div className="col-lg-4 col-md-6 mx-auto">
-              <div className="why-card">
-                <div className="card-icon-wrapper">
-                  <i className="bi bi-briefcase-fill" />
-                </div>
-                <h4>For Companies</h4>
-                <p className="card-description">
-                  Post internships, job openings, and hackathons. Connect with talented students and manage
-                  applications seamlessly.
-                </p>
-                <ul className="benefit-list">
-                  <li>
-                    <i className="bi bi-check-circle-fill" /> Talent pool access
-                  </li>
-                  <li>
-                    <i className="bi bi-check-circle-fill" /> Application management
-                  </li>
-                  <li>
-                    <i className="bi bi-check-circle-fill" /> Brand visibility
-                  </li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="steps-section">
-        <div className="container">
-          <div className="text-center mb-5">
-            <h2 className="section-title-large">How It Works</h2>
-            <p className="section-subtitle-large">Get started in four simple steps</p>
-          </div>
-          <div className="steps-grid">
-            <div className="step-card">
-              <div className="step-number">1</div>
-              <h4>Create Your Account</h4>
-              <p>Sign up as a student, college, or company in under a minute. No credit card required.</p>
-            </div>
-            <div className="step-card">
-              <div className="step-number">2</div>
-              <h4>Build Your Profile</h4>
-              <p>Add your skills, projects, internships, and education details to showcase your potential.</p>
-            </div>
-            <div className="step-card">
-              <div className="step-number">3</div>
-              <h4>Explore Opportunities</h4>
-              <p>Browse internships, jobs, hackathons, and events tailored to your interests and goals.</p>
-            </div>
-            <div className="step-card">
-              <div className="step-number">4</div>
-              <h4>Apply & Grow</h4>
-              <p>Apply with one click, track your applications, and use AI tools to improve your career readiness.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Features */}
-      <section className="features-section">
-        <div className="container">
-          <div className="text-center mb-5">
-            <h2 className="section-title-large">Everything You Need to Build Your Career</h2>
-            <p className="section-subtitle-large">Real platform capabilities for Students, Colleges, and Companies</p>
-          </div>
-          <div className="features-grid">
-            <div className="feature-card">
-              <div className="feature-icon blue"><i className="bi bi-shield-check" /></div>
-              <div className="feature-text">
-                <h5>Career Readiness Score</h5>
-                <p>Track your job readiness from 0-100 with category breakdowns across profile, skills, projects, and resume.</p>
-              </div>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon green"><i className="bi bi-diagram-3" /></div>
-              <div className="feature-text">
-                <h5>Recruitment Pipeline</h5>
-                <p>Track candidates or applications through 5 transparent stages: Applied, Reviewed, Shortlisted, Interview, and Selected.</p>
-              </div>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon purple"><i className="bi bi-person-workspace" /></div>
-              <div className="feature-text">
-                <h5>Campus Recruitment Drives</h5>
-                <p>Colleges manage company visits, set eligibility CGPA, and track department-wise placement statistics.</p>
-              </div>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon orange"><i className="bi bi-robot" /></div>
-              <div className="feature-text">
-                <h5>AI Career Intelligence</h5>
-                <p>ML-driven profile analysis, career role recommendations, skill gap assessments, and learning roadmaps.</p>
-              </div>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon teal"><i className="bi bi-file-earmark-person" /></div>
-              <div className="feature-text">
-                <h5>Resume Builder & Profiles</h5>
-                <p>Build professional resumes and showcase verified project portfolios, skills, and academic certifications.</p>
-              </div>
-            </div>
-            <div className="feature-card">
-              <div className="feature-icon pink"><i className="bi bi-calendar-event" /></div>
-              <div className="feature-text">
-                <h5>Interview Scheduler</h5>
-                <p>Seamless interview invitation management with Google Meet integration and status tracking.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="cta-section">
-        <div className="container">
-          <div className="cta-card">
-            <div className="cta-content">
-              <h2>Ready to Get Started?</h2>
-              <p>Join thousands of students, colleges, and companies already using SkillSync to shape the future</p>
-              <div className="d-flex flex-wrap justify-content-center gap-3">
-                <Link to="/register" className="btn btn-light btn-lg cta-btn">
-                  <i className="bi bi-rocket-takeoff-fill" /> Create Your Free Account
-                </Link>
-                <Link to="/admin/login" className="btn btn-outline-light btn-lg cta-btn">
-                  <i className="bi bi-shield-lock" /> Admin Portal
-                </Link>
-              </div>
-              <p className="cta-note">No credit card required • Free forever • Join in 2 minutes</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
+        </section>
+      </main>
       <Footer />
-    </>
+    </div>
   );
 }

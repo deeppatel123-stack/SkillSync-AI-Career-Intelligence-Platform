@@ -9,9 +9,15 @@ async function getOpportunities(req, res) {
 
     if (type && type !== 'all') filter.type = type;
     if (organizerId) filter.organizerId = organizerId;
-    if (reviewStatus) filter.reviewStatus = reviewStatus;
     if (status) filter.status = status;
 
+    const isAdmin = req.user?.role === 'superadmin';
+    const ownListings = ['college', 'company'].includes(req.user?.role) && req.user._id.toString() === organizerId;
+    if (isAdmin || ownListings) {
+      if (reviewStatus) filter.reviewStatus = reviewStatus;
+    } else {
+      filter.reviewStatus = 'approved';
+    }
     if (forStudent === 'true') {
       filter.reviewStatus = 'approved';
       filter.status = { $ne: 'closed' };
@@ -48,7 +54,9 @@ async function getOpportunityCount(req, res) {
 async function getOpportunityById(req, res) {
   try {
     const opp = await Opportunity.findById(req.params.id).populate('organizerId', 'name');
-    if (!opp) return res.status(404).json({ success: false, message: 'Opportunity not found' });
+    if (!opp || (opp.reviewStatus !== 'approved' && req.user?.role !== 'superadmin' && !opp.organizerId?._id.equals(req.user?._id))) {
+      return res.status(404).json({ success: false, message: 'Opportunity not found' });
+    }
     const json = opp.toPublicJSON();
     json.organizerName = opp.organizerId?.name || 'Unknown';
     res.json({ success: true, opportunity: json });
@@ -97,7 +105,7 @@ async function reviewOpportunity(req, res) {
 
     await Notification.create({
       recipientId: opp.organizerId, type: 'opportunity', title: 'Opportunity review update',
-      message: `Your opportunity "${opp.title}" was ${reviewStatus} by admin`, link: '/manage-opportunities',
+      message: `Your opportunity "${opp.title}" was ${reviewStatus} by admin`, link: '/opportunities',
     });
     res.json({ success: true, message: `Opportunity ${reviewStatus}`, opportunity: opp.toPublicJSON() });
   } catch (error) {

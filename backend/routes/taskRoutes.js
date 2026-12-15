@@ -1,4 +1,5 @@
 const express = require('express');
+const { requireAuth } = require('../middleware/authMiddleware');
 const {
   getTasks,
   createTask,
@@ -7,6 +8,7 @@ const {
 } = require('../controllers/taskController');
 
 const router = express.Router();
+router.use(requireAuth);
 
 router.get('/', getTasks);
 router.post('/', createTask);

@@ -1,6 +1,5 @@
 const User = require('../models/User');
 const Opportunity = require('../models/Opportunity');
-const Application = require('../models/Application');
 const CampusDrive = require('../models/CampusDrive');
 const CollegeEvent = require('../models/CollegeEvent');
 const Notification = require('../models/Notification');
@@ -9,18 +8,17 @@ async function getCollegeStats(req, res) {
   try {
     const collegeId = req.user._id;
     const [totalStudents, totalOpps, totalDrives, totalEvents] = await Promise.all([
-      User.countDocuments({ role: 'student' }),
+      User.countDocuments({ role: 'student', collegeId }),
       Opportunity.countDocuments({ organizerId: collegeId }),
       CampusDrive.countDocuments({ collegeId }),
       CollegeEvent.countDocuments({ collegeId }),
     ]);
 
-    const allApps = await Application.find({}, 'status applicantDetails');
-    const placedStudents = await User.countDocuments({ role: 'student', placementStatus: 'placed' });
+    const placedStudents = await User.countDocuments({ role: 'student', collegeId, placementStatus: 'placed' });
     const placementRate = totalStudents ? Math.round((placedStudents / totalStudents) * 100) : 0;
 
     // Department breakdown
-    const students = await User.find({ role: 'student' }, 'branch cgpa placementStatus');
+    const students = await User.find({ role: 'student', collegeId }, 'branch placementStatus');
     const deptMap = {};
     students.forEach(s => {
       const dept = s.branch || 'General';
@@ -54,7 +52,7 @@ async function getCollegeStats(req, res) {
 async function getCollegeStudents(req, res) {
   try {
     const { department, semester, minCgpa, placementStatus, search } = req.query;
-    const filter = { role: 'student' };
+    const filter = { role: 'student', ...(req.user.role === 'college' ? { collegeId: req.user._id } : {}) };
 
     if (department && department !== 'all') filter.branch = new RegExp(department, 'i');
     if (semester && semester !== 'all') filter.semester = semester;
@@ -81,7 +79,10 @@ async function getCollegeStudents(req, res) {
 
     res.json({
       success: true,
-      students: students.map(s => s.toPublicJSON()),
+      students: students.map(s => ({
+        id: s.id, name: s.name, email: s.email, branch: s.branch, degree: s.degree,
+        semester: s.semester, cgpa: s.cgpa, skills: s.skills, placementStatus: s.placementStatus,
+      })),
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -185,7 +186,7 @@ async function registerForCampusDrive(req, res) {
       type: 'drive',
       title: 'Drive Registration Confirmed',
       message: `You registered for ${drive.companyName} - ${drive.role} drive on ${drive.driveDate ? drive.driveDate.toISOString().split('T')[0] : ''}`,
-      link: '/college/drives',
+      link: '/student/drives',
     });
 
     res.json({ success: true, message: 'Registered for campus drive successfully', drive: drive.toPublicJSON() });

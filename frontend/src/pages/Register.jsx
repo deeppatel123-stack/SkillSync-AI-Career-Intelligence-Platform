@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import AuthNavbar from '../components/AuthNavbar';
 import AuthSidePanel from '../components/AuthSidePanel';
 import { authApi } from '../utils/api';
@@ -7,6 +7,9 @@ import { getDashboardPath, setSession } from '../utils/userSession';
 
 export default function Register() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const requestedRole = searchParams.get('role');
+  const initialRole = ['student', 'college', 'company'].includes(requestedRole) ? requestedRole : '';
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -107,7 +110,7 @@ export default function Register() {
                           <label htmlFor="role">
                             <i className="bi bi-people-fill" /> Select Role
                           </label>
-                          <select id="role" name="role" className="form-select" required defaultValue="">
+                          <select id="role" name="role" className="form-select" required defaultValue={initialRole}>
                             <option value="">Select Role</option>
                             <option value="student">Student</option>
                             <option value="college">College</option>

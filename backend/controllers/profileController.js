@@ -6,7 +6,7 @@ const ALLOWED_FIELDS = [
   'city', 'state', 'country',
   'collegeName', 'degree', 'branch', 'semester', 'passingYear', 'cgpa',
   'skills', 'certifications', 'projects', 'internships',
-  'languages', 'resume', 'github', 'linkedin', 'portfolio',
+  'languages', 'github', 'linkedin', 'portfolio', 'recruiterVisible',
 ];
 
 async function getStudentProfile(req, res) {
@@ -20,6 +20,9 @@ async function getStudentProfile(req, res) {
 async function updateStudentProfile(req, res) {
   try {
     const updates = {};
+    if (req.body.recruiterVisible !== undefined && typeof req.body.recruiterVisible !== 'boolean') {
+      return res.status(400).json({ success: false, message: 'Recruiter visibility must be on or off.' });
+    }
     for (const field of ALLOWED_FIELDS) {
       if (req.body[field] !== undefined) updates[field] = req.body[field];
     }

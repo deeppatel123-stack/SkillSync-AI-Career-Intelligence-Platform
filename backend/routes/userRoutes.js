@@ -1,11 +1,12 @@
 const express = require('express');
 const {
   getAllUsers,
+  setOrganizationVerification,
   getPlatformStats,
   updateProfile,
   deleteUser,
   changePassword,
-  toggleSaveOpportunity,
+  setSavedOpportunity,
   getSavedOpportunities,
   updateCareerGoals,
 } = require('../controllers/userController');
@@ -21,6 +22,7 @@ router.get('/stats', requireAdmin, getPlatformStats);
 
 // GET /api/users
 router.get('/', requireAdmin, getAllUsers);
+router.patch('/:id/verification', requireAdmin, setOrganizationVerification);
 
 // PUT /api/users/profile
 router.put('/profile', updateProfile);
@@ -35,10 +37,10 @@ router.post('/change-password', changePassword);
 router.get('/saved', getSavedOpportunities);
 
 // POST /api/users/saved/:id
-router.post('/saved/:id', toggleSaveOpportunity);
+router.post('/saved/:id', setSavedOpportunity);
 
 // DELETE /api/users/saved/:id
-router.delete('/saved/:id', toggleSaveOpportunity);
+router.delete('/saved/:id', setSavedOpportunity);
 
 // DELETE /api/users/:id
 router.delete('/:id', requireAdmin, deleteUser);

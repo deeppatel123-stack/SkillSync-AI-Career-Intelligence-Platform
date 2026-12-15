@@ -1,7 +1,7 @@
 const express = require('express');
 const { body } = require('express-validator');
 const { getOpportunities, getOpportunityCount, getOpportunityById, createOpportunity, updateOpportunity, reviewOpportunity, deleteOpportunity, getDashboardStats } = require('../controllers/opportunityController');
-const { requireAuth, requireOrganizer, requireAdmin } = require('../middleware/authMiddleware');
+const { requireAuth, optionalAuth, requireOrganizer, requireVerifiedOrganization, requireAdmin } = require('../middleware/authMiddleware');
 const { handleValidation } = require('../middleware/validateMiddleware');
 
 const router = express.Router();
@@ -14,10 +14,10 @@ const createRules = [
 ];
 
 router.get('/count', getOpportunityCount);
-router.get('/', getOpportunities);
+router.get('/', optionalAuth, getOpportunities);
 router.get('/dashboard/stats', requireAuth, getDashboardStats);
-router.get('/:id', getOpportunityById);
-router.post('/', requireAuth, requireOrganizer, createRules, handleValidation, createOpportunity);
+router.get('/:id', optionalAuth, getOpportunityById);
+router.post('/', requireAuth, requireOrganizer, requireVerifiedOrganization, createRules, handleValidation, createOpportunity);
 router.put('/:id', requireAuth, updateOpportunity);
 router.patch('/:id/review', requireAuth, requireAdmin, reviewOpportunity);
 router.delete('/:id', requireAuth, deleteOpportunity);

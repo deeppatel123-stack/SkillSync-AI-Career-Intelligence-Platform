@@ -28,7 +28,7 @@ export default function OrganizerDashboard() {
         if (res.success) setCompanyStats(res.data);
       }).catch(() => {});
     }
-  }, []);
+  }, [isCompany]);
 
   return (
     <AppLayout role={currentUser.role || 'college'}>

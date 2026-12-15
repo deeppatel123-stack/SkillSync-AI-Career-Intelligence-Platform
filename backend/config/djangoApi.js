@@ -1,6 +1,8 @@
 const http = require('http');
+const https = require('https');
 
 const DJANGO_AI_URL = process.env.DJANGO_AI_URL || 'http://127.0.0.1:8000';
+const serviceKey = process.env.DJANGO_SERVICE_KEY;
 
 function djangoRequest(method, path, bodyData) {
   return new Promise((resolve, reject) => {
@@ -13,6 +15,7 @@ function djangoRequest(method, path, bodyData) {
       headers: { 'Content-Type': 'application/json' },
       timeout: 30000,
     };
+    if (serviceKey) options.headers['X-SkillSync-Service-Key'] = serviceKey;
 
     let bodyString = null;
     if (bodyData) {
@@ -20,12 +23,25 @@ function djangoRequest(method, path, bodyData) {
       options.headers['Content-Length'] = Buffer.byteLength(bodyString);
     }
 
-    const req = http.request(options, (res) => {
+    const transport = url.protocol === 'https:' ? https : http;
+    const req = transport.request(options, (res) => {
       let data = '';
-      res.on('data', (chunk) => data += chunk);
+      res.setEncoding('utf8');
+      res.on('error', reject);
+      res.on('data', (chunk) => {
+        data += chunk;
+        if (data.length > 1024 * 1024) req.destroy(new Error('AI service response exceeded the size limit'));
+      });
       res.on('end', () => {
-        try { resolve(JSON.parse(data)); }
-        catch (e) { resolve({ raw: data }); }
+        try {
+          const result = JSON.parse(data);
+          if (res.statusCode < 200 || res.statusCode >= 300 || result?.error) {
+            return reject(new Error('AI service could not complete the request'));
+          }
+          resolve(result);
+        } catch {
+          reject(new Error('AI service returned an invalid response'));
+        }
       });
     });
 

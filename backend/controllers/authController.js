@@ -3,7 +3,13 @@ const User = require('../models/User');
 const { sendEmail } = require('../config/email');
 
 function loginSession(req, user) {
-  req.session.userId = user._id.toString();
+  return new Promise((resolve, reject) => {
+    req.session.regenerate((error) => {
+      if (error) return reject(error);
+      req.session.userId = user._id.toString();
+      req.session.save((saveError) => saveError ? reject(saveError) : resolve());
+    });
+  });
 }
 
 async function register(req, res) {
@@ -14,13 +20,12 @@ async function register(req, res) {
 
     const hashed = await bcrypt.hash(password, 10);
     const user = await User.create({ name, email: email.toLowerCase(), password: hashed, role });
-    loginSession(req, user);
+    await loginSession(req, user);
 
-    await sendEmail({
+    sendEmail({
       to: user.email, subject: 'Welcome to SkillSync',
       text: `Hi ${user.name}, your ${role} account was created successfully.`,
-      html: `<p>Hi <strong>${user.name}</strong>,</p><p>Welcome to SkillSync! Your account is ready.</p>`,
-    });
+    }).catch(() => console.error('Welcome email delivery failed'));
 
     res.status(201).json({ success: true, message: 'Registration successful', user: user.toPublicJSON() });
   } catch (error) {
@@ -32,29 +37,15 @@ async function login(req, res) {
   try {
     const { email, password } = req.body;
     const user = await User.findOne({ email: email.toLowerCase() });
-    if (!user) return res.status(401).json({ success: false, message: 'No account found. Please register first.' });
+    if (!user) return res.status(401).json({ success: false, message: 'Invalid email or password' });
 
     const match = await bcrypt.compare(password, user.password);
-    if (!match) return res.status(401).json({ success: false, message: 'Invalid password' });
+    if (!match) return res.status(401).json({ success: false, message: 'Invalid email or password' });
     if (!user.isActive) return res.status(403).json({ success: false, message: 'Account is deactivated' });
     if (user.role === 'superadmin') return res.status(403).json({ success: false, message: 'Please use the admin login page' });
 
-    loginSession(req, user);
+    await loginSession(req, user);
     res.json({ success: true, message: 'Login successful', user: user.toPublicJSON() });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-}
-
-async function adminRegister(req, res) {
-  try {
-    const { name, email, password, organization, phone } = req.body;
-    const exists = await User.findOne({ email: email.toLowerCase() });
-    if (exists) return res.status(400).json({ success: false, message: 'Email already registered' });
-
-    const hashed = await bcrypt.hash(password, 10);
-    await User.create({ name, email: email.toLowerCase(), password: hashed, role: 'superadmin', organization: organization || 'SkillSync', phone: phone || '' });
-    res.status(201).json({ success: true, message: 'Admin account created successfully! You can now login.' });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -64,12 +55,12 @@ async function adminLogin(req, res) {
   try {
     const { email, password } = req.body;
     const user = await User.findOne({ email: email.toLowerCase(), role: 'superadmin' });
-    if (!user) return res.status(401).json({ success: false, message: 'Invalid admin credentials' });
+    if (!user || !user.isActive) return res.status(401).json({ success: false, message: 'Invalid admin credentials' });
 
     const match = await bcrypt.compare(password, user.password);
     if (!match) return res.status(401).json({ success: false, message: 'Invalid admin credentials' });
 
-    loginSession(req, user);
+    await loginSession(req, user);
     res.json({ success: true, message: 'Admin login successful', user: user.toPublicJSON() });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -88,4 +79,4 @@ async function getMe(req, res) {
   res.json({ success: true, user: req.user.toPublicJSON() });
 }
 
-module.exports = { register, login, adminRegister, adminLogin, logout, getMe };
+module.exports = { register, login, adminLogin, logout, getMe };

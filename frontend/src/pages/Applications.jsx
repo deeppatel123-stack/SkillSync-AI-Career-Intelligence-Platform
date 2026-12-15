@@ -59,9 +59,9 @@ function StageProgressStepper({ currentStatus }) {
 }
 
 function ApplicationDetailsModal({ application, opportunity, onClose, isOrganizer, onUpdateStatus, onAddNote }) {
+  const [noteInput, setNoteInput] = useState('');
   if (!application) return null;
   const details = application.applicantDetails || {};
-  const [noteInput, setNoteInput] = useState('');
 
   const handleNoteSubmit = (e) => {
     e.preventDefault();
@@ -99,7 +99,9 @@ function ApplicationDetailsModal({ application, opportunity, onClose, isOrganize
                   <h6 className="fw-bold text-dark mb-1">Profiles & Resume</h6>
                   <p className="mb-1">
                     {details.resume ? (
-                      <span className="badge bg-soft-primary text-primary"><i className="bi bi-file-earmark-pdf me-1" />{details.resume}</span>
+                      <a href={applicationApi.resumeUrl(application.id)} className="btn btn-sm btn-outline-primary">
+                        <i className="bi bi-download me-1" aria-hidden="true" />Download résumé
+                      </a>
                     ) : (
                       <span className="text-muted small">No resume attached</span>
                     )}
@@ -181,24 +183,26 @@ export default function Applications() {
   const session = getSession();
   const role = session?.role || 'student';
   const isOrganizerView = role === 'college' || role === 'company' || role === 'superadmin';
+  const organizerId = ['college', 'company'].includes(role) ? session?.id : undefined;
 
   const [applications, setApplications] = useState([]);
   const [opportunities, setOpportunities] = useState([]);
   const [statusFilter, setStatusFilter] = useState('all');
   const [selectedApp, setSelectedApp] = useState(null);
 
-  const loadApplications = () => {
+  useEffect(() => {
     const params = statusFilter !== 'all' ? { status: statusFilter } : {};
     applicationApi
       .list(params)
       .then((data) => setApplications(data.applications || []))
       .catch(() => setApplications([]));
-  };
+  }, [statusFilter]);
 
   useEffect(() => {
-    loadApplications();
-    opportunityApi.list().then((data) => setOpportunities(data.opportunities || [])).catch(() => {});
-  }, [statusFilter]);
+    opportunityApi.list(organizerId ? { organizerId } : {})
+      .then((data) => setOpportunities(data.opportunities || []))
+      .catch(() => {});
+  }, [organizerId]);
 
   const updateApplicationStatus = async (appId, status) => {
     try {

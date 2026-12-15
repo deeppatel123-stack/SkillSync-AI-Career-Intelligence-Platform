@@ -31,13 +31,13 @@
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.05);
   --shadow-lg: 0 8px 25px rgba(0, 0, 0, 0.08);
 
-  --sidebar-bg: linear-gradient(180deg, #2c5282 0%, #2a4365 100%);
+  --sidebar-bg: linear-gradient(180deg, #18382d 0%, #132d25 100%);
   --sidebar-text: rgba(255, 255, 255, 0.85);
   --sidebar-text-hover: #ffffff;
-  --sidebar-active-bg: rgba(66, 153, 225, 0.25);
+  --sidebar-active-bg: rgba(213, 242, 145, 0.18);
   --sidebar-hover-bg: rgba(255, 255, 255, 0.1);
   --sidebar-border: rgba(255, 255, 255, 0.15);
-  --sidebar-icon: #90cdf4;
+  --sidebar-icon: #cde995;
 
   --success: #38a169;
   --success-bg: #f0fff4;
@@ -76,9 +76,9 @@
   --footer-social-bg: #f7fafc;
   --footer-social-color: #4a5568;
 
-  --auth-wrapper-bg: #f0f4f8;
-  --auth-panel-gradient: linear-gradient(135deg, #2c5282 0%, #2a4365 100%);
-  --auth-feature-icon: #90cdf4;
+  --auth-wrapper-bg: #f7f7f0;
+  --auth-panel-gradient: linear-gradient(150deg, #132d25 0%, #2a4d3d 100%);
+  --auth-feature-icon: #d5f291;
 
   --input-bg: #ffffff;
   --input-bg-secondary: #f8fafc;

@@ -16,6 +16,13 @@ async function requireAuth(req, res, next) {
   }
 }
 
+function optionalAuth(req, res, next) {
+  if (!req.session?.userId) return next();
+  return User.findOne({ _id: req.session.userId, isActive: true })
+    .then((user) => { req.user = user; next(); })
+    .catch(next);
+}
+
 function requireStudent(req, res, next) {
   if (req.user.role !== 'student') return res.status(403).json({ success: false, message: 'Students only' });
   next();
@@ -24,6 +31,11 @@ function requireStudent(req, res, next) {
 function requireOrganizer(req, res, next) {
   if (req.user.role !== 'college' && req.user.role !== 'company') return res.status(403).json({ success: false, message: 'Organizers only (college/company)' });
   next();
+}
+
+function requireVerifiedOrganization(req, res, next) {
+  if (req.user.role === 'superadmin' || req.user.isVerified) return next();
+  return res.status(403).json({ success: false, message: 'An administrator needs to verify this organization first.' });
 }
 
 function requireCollege(req, res, next) {
@@ -41,4 +53,4 @@ function requireAdmin(req, res, next) {
   next();
 }
 
-module.exports = { requireAuth, requireStudent, requireOrganizer, requireCollege, requireCompany, requireAdmin };
+module.exports = { requireAuth, optionalAuth, requireStudent, requireOrganizer, requireVerifiedOrganization, requireCollege, requireCompany, requireAdmin };

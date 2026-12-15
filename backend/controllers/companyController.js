@@ -59,7 +59,7 @@ async function getCompanyDashboardStats(req, res) {
         funnel,
         topApplicantSkills,
       },
-      recentApplications: apps.slice(-5).reverse().map(a => a.toPublicJSON()),
+      recentApplications: apps.slice(-5).reverse().map(a => a.toPublicJSON({ includeRecruiterNotes: true })),
       upcomingInterviews: upcomingInterviews.slice(0, 5).map(i => i.toPublicJSON()),
     });
   } catch (error) {
@@ -70,7 +70,7 @@ async function getCompanyDashboardStats(req, res) {
 async function searchCandidates(req, res) {
   try {
     const { skills, minCgpa, branch, search, limit = 20 } = req.query;
-    const filter = { role: 'student' };
+    const filter = { role: 'student', isActive: true, recruiterVisible: true };
 
     if (branch && branch !== 'all') filter.branch = new RegExp(branch, 'i');
 
@@ -103,7 +103,11 @@ async function searchCandidates(req, res) {
 
     res.json({
       success: true,
-      candidates: students.slice(0, Number(limit)).map(s => s.toPublicJSON()),
+      candidates: students.slice(0, Math.min(50, Math.max(1, Number(limit) || 20))).map(s => ({
+        id: s.id, name: s.name, branch: s.branch, degree: s.degree, cgpa: s.cgpa,
+        collegeName: s.collegeName, skills: s.skills, bio: s.bio, passingYear: s.passingYear,
+        location: s.location,
+      })),
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -133,7 +137,7 @@ async function addRecruiterNote(req, res) {
     });
     await app.save();
 
-    res.json({ success: true, message: 'Recruiter note added', application: app.toPublicJSON() });
+    res.json({ success: true, message: 'Recruiter note added', application: app.toPublicJSON({ includeRecruiterNotes: true }) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }

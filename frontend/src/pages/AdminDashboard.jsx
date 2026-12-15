@@ -164,15 +164,16 @@ function ApplicationDetailsModal({ application, opportunity, student, onClose, o
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
+  const adminUser = getSession() || demoAdmin;
   const [section, setSection] = useState('dashboard');
   const [profileEditing, setProfileEditing] = useState(false);
   const [profile, setProfile] = useState({
-    name: demoAdmin.name,
-    email: demoAdmin.email,
-    organization: demoAdmin.organization || '',
-    phone: demoAdmin.phone || '',
-    role: demoAdmin.role || '',
-    adminId: demoAdmin.id,
+    name: adminUser.name,
+    email: adminUser.email,
+    organization: adminUser.organization || '',
+    phone: adminUser.phone || '',
+    role: adminUser.role || '',
+    adminId: adminUser.id,
   });
 
   const [opportunities, setOpportunities] = useState([]);
@@ -184,46 +185,24 @@ export default function AdminDashboard() {
   const [selectedOpportunity, setSelectedOpportunity] = useState(null);
   const [selectedApplication, setSelectedApplication] = useState(null);
 
-  const session = getSession();
-  const adminUser = session || demoAdmin;
+  const loadAllData = () => Promise.all([
+    opportunityApi.list(),
+    applicationApi.list(),
+    userApi.getAll(),
+    userApi.getStats(),
+    aiApi.getCollegeStatistics(),
+  ]).then(([oppRes, appRes, userRes, statsRes, colRes]) => {
+    setOpportunities(oppRes.opportunities || []);
+    setApplications(appRes.applications || []);
+    setUsers(userRes.users || []);
+    setPlatformStats(statsRes.stats || {});
+    if (colRes.success) setCollegeStats(colRes.data);
+    setOrganizerMap(Object.fromEntries((userRes.users || []).map((user) => [user.id, user.name])));
+  }).catch(() => {
+    /* keep empty on error */
+  });
 
-  useEffect(() => {
-    if (session) {
-      setProfile({
-        name: session.name,
-        email: session.email,
-        organization: session.organization || '',
-        phone: session.phone || '',
-        role: session.role || '',
-        adminId: session.id,
-      });
-    }
-    loadAllData();
-  }, []);
-
-  const loadAllData = async () => {
-    try {
-      const [oppRes, appRes, userRes, statsRes, colRes] = await Promise.all([
-        opportunityApi.list(),
-        applicationApi.list(),
-        userApi.getAll(),
-        userApi.getStats(),
-        aiApi.getCollegeStatistics(),
-      ]);
-      setOpportunities(oppRes.opportunities || []);
-      setApplications(appRes.applications || []);
-      setUsers(userRes.users || []);
-      setPlatformStats(statsRes.stats || {});
-      if (colRes.success) setCollegeStats(colRes.data);
-      const map = {};
-      (userRes.users || []).forEach((u) => {
-        map[u.id] = u.name;
-      });
-      setOrganizerMap(map);
-    } catch {
-      /* keep empty on error */
-    }
-  };
+  useEffect(() => { loadAllData(); }, []);
 
   const nonAdminUsers = users;
   const closedOpportunities = opportunities.filter((o) => o.status === 'closed' || new Date(o.deadline) < new Date()).length;
@@ -608,10 +587,13 @@ export default function AdminDashboard() {
     </div>
   );
 
+  const [verificationError, setVerificationError] = useState('');
+
   const renderUsers = () => (
     <div className="row mt-3" id="users-section">
       <div className="col-12">
         <h4 className="section-title">All Registered Users</h4>
+        {verificationError && <p className="alert alert-danger" role="alert">{verificationError}</p>}
         <div className="card">
           <div className="card-body">
             <div className="table-responsive">
@@ -635,9 +617,25 @@ export default function AdminDashboard() {
                           <span className="badge bg-primary">{user.role}</span>
                         </td>
                         <td>
-                          <span className="badge bg-success">Active</span>
+                          <span className={`badge ${user.isActive ? 'bg-success' : 'bg-secondary'}`}>{user.isActive ? 'Active' : 'Inactive'}</span>
+                          {['college', 'company'].includes(user.role) && (
+                            <span className="badge bg-secondary ms-2">{user.isVerified ? 'Verified' : 'Unverified'}</span>
+                          )}
                         </td>
                         <td>
+                          {['college', 'company'].includes(user.role) && (
+                            <button type="button" className="btn btn-sm btn-outline-primary me-2" onClick={async () => {
+                              setVerificationError('');
+                              try {
+                                const result = await userApi.setVerification(user.id, !user.isVerified);
+                                setUsers((current) => current.map((item) => item.id === user.id ? { ...item, isVerified: result.isVerified } : item));
+                              } catch (error) {
+                                setVerificationError(error.message);
+                              }
+                            }}>
+                              {user.isVerified ? 'Revoke verification' : 'Verify organization'}
+                            </button>
+                          )}
                           <button
                             type="button"
                             className="btn btn-sm btn-danger"

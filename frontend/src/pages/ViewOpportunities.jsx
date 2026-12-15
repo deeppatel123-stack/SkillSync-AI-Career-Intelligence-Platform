@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import { applicationApi, opportunityApi, userApi } from '../utils/api';
-import { getAppRole, getSession } from '../utils/userSession';
+import { getSession } from '../utils/userSession';
 
 function OpportunityDetailModal({ opportunity, organizerName, onClose, showApply, onApply, hasApplied, deadlinePassed, saved, onToggleSave }) {
   if (!opportunity) return null;

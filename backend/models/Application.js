@@ -40,13 +40,13 @@ const applicationSchema = new mongoose.Schema({
 
 applicationSchema.index({ opportunityId: 1, studentId: 1 }, { unique: true });
 
-applicationSchema.methods.toPublicJSON = function () {
+applicationSchema.methods.toPublicJSON = function ({ includeRecruiterNotes = false } = {}) {
   return {
     id: this._id.toString(), opportunityId: this.opportunityId.toString(),
     studentId: this.studentId.toString(), status: this.status,
     appliedAt: this.appliedAt.toISOString().split('T')[0],
     applicantDetails: this.applicantDetails,
-    recruiterNotes: this.recruiterNotes || [],
+    ...(includeRecruiterNotes ? { recruiterNotes: this.recruiterNotes || [] } : {}),
     createdAt: this.createdAt,
   };
 };

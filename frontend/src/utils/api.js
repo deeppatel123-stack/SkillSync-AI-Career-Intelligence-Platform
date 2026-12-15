@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_BASE = import.meta.env.VITE_API_URL || '/api';
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, {
@@ -23,7 +23,6 @@ async function request(path, options = {}) {
 export const authApi = {
   register: (body) => request('/auth/register', { method: 'POST', body: JSON.stringify(body) }),
   login: (body) => request('/auth/login', { method: 'POST', body: JSON.stringify(body) }),
-  adminRegister: (body) => request('/auth/admin/register', { method: 'POST', body: JSON.stringify(body) }),
   adminLogin: (body) => request('/auth/admin/login', { method: 'POST', body: JSON.stringify(body) }),
   logout: () => request('/auth/logout', { method: 'POST' }),
   me: () => request('/auth/me'),
@@ -31,6 +30,7 @@ export const authApi = {
 
 export const userApi = {
   getAll: () => request('/users'),
+  setVerification: (id, isVerified) => request(`/users/${id}/verification`, { method: 'PATCH', body: JSON.stringify({ isVerified }) }),
   getStats: () => request('/users/stats'),
   updateProfile: (body) => request('/users/profile', { method: 'PUT', body: JSON.stringify(body) }),
   updateCareerGoals: (body) => request('/users/career-goals', { method: 'POST', body: JSON.stringify(body) }),
@@ -101,6 +101,7 @@ export const opportunityApi = {
 };
 
 export const applicationApi = {
+  resumeUrl: (id) => `${API_BASE}/applications/${encodeURIComponent(id)}/resume`,
   list: (params = {}) => {
     const q = new URLSearchParams(params).toString();
     return request(`/applications${q ? `?${q}` : ''}`);

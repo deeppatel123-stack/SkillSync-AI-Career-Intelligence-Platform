@@ -11,25 +11,27 @@ export default function StudentManagement() {
   const [minCgpa, setMinCgpa] = useState('');
   const [placementStatus, setPlacementStatus] = useState('all');
   const [search, setSearch] = useState('');
+  const [appliedSearch, setAppliedSearch] = useState('');
+  const [error, setError] = useState('');
   const [selectedStudent, setSelectedStudent] = useState(null);
 
-  const loadStudents = () => {
-    setLoading(true);
-    collegeApi.getStudents({ department, semester, minCgpa, placementStatus, search })
-      .then(res => {
-        if (res.success) setStudents(res.students || []);
-      })
-      .catch(err => console.error(err))
-      .finally(() => setLoading(false));
-  };
-
   useEffect(() => {
-    loadStudents();
-  }, [department, semester, minCgpa, placementStatus]);
+    let active = true;
+    collegeApi.getStudents({ department, semester, minCgpa, placementStatus, search: appliedSearch })
+      .then(res => {
+        if (active && res.success) {
+          setStudents(res.students || []);
+          setError('');
+        }
+      })
+      .catch(err => { if (active) setError(err.message); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [department, semester, minCgpa, placementStatus, appliedSearch]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    loadStudents();
+    setAppliedSearch(search);
   };
 
   return (
@@ -42,6 +44,7 @@ export default function StudentManagement() {
           </div>
         </div>
 
+        {error && <p role="alert" className="alert alert-danger">{error}</p>}
         {/* Filter Controls */}
         <div className="card shadow-sm border-0 mb-4 p-3 bg-white">
           <form onSubmit={handleSearchSubmit} className="row g-3">

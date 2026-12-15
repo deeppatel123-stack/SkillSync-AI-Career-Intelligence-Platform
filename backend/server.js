@@ -1,6 +1,5 @@
 require('dotenv').config();
 
-const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const session = require('express-session');
@@ -22,19 +21,34 @@ const interviewRoutes = require('./routes/interviewRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const production = process.env.NODE_ENV === 'production';
+const sessionSecret = process.env.SESSION_SECRET;
+const clientOrigin = process.env.CLIENT_URL || 'http://localhost:5173';
 
-connectDB();
+if (production && (!sessionSecret || sessionSecret.length < 32 || !/^https:\/\//i.test(clientOrigin))) {
+  throw new Error('Production requires a strong SESSION_SECRET and an HTTPS CLIENT_URL');
+}
+if (process.env.TRUST_PROXY === '1') app.set('trust proxy', 1);
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  const origin = req.get('Origin');
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && origin && ![clientOrigin, ...(!production ? ['http://127.0.0.1:5173'] : [])].includes(origin)) {
+    return res.status(403).json({ success: false, message: 'Request origin is not allowed' });
+  }
+  next();
+});
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: clientOrigin,
   credentials: true,
 }));
 
 app.use(session({
-  secret: process.env.SESSION_SECRET || 'skillsync_secret',
+  secret: sessionSecret || require('node:crypto').randomBytes(32).toString('hex'),
   resave: false,
   saveUninitialized: false,
   store: MongoStore.create({
@@ -42,14 +56,12 @@ app.use(session({
     ttl: 14 * 24 * 60 * 60,
   }),
   cookie: {
-    secure: process.env.NODE_ENV === 'production',
+    secure: production,
     httpOnly: true,
     maxAge: 14 * 24 * 60 * 60 * 1000,
-    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+    sameSite: 'lax',
   },
 }));
-
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
@@ -73,10 +85,14 @@ app.use((req, res) => {
 });
 
 app.use((err, req, res, next) => {
+  if (res.headersSent) return next(err);
   console.error(err);
-  res.status(500).json({ success: false, message: err.message || 'Server error' });
+  const status = err.status >= 400 && err.status < 500 ? err.status : 500;
+  res.status(status).json({ success: false, message: status === 500 ? 'Server error' : 'Invalid request' });
 });
 
-app.listen(PORT, () => {
-  console.log(`SkillSync server running on http://localhost:${PORT}`);
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`SkillSync server listening on port ${PORT}`);
+  });
 });

@@ -5,14 +5,18 @@ const {
   updateInterviewStatus,
   deleteInterview,
 } = require('../controllers/interviewController');
-const { requireAuth, requireCompany } = require('../middleware/authMiddleware');
+const { requireAuth, requireCompany, requireVerifiedOrganization } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
 router.use(requireAuth);
+router.use((req, res, next) => {
+  if (['student', 'company', 'superadmin'].includes(req.user.role)) return next();
+  return res.status(403).json({ success: false, message: 'Interview access is limited to participants and administrators' });
+});
 
 router.get('/', getInterviews);
-router.post('/', requireCompany, scheduleInterview);
+router.post('/', requireCompany, requireVerifiedOrganization, scheduleInterview);
 router.patch('/:id', updateInterviewStatus);
 router.delete('/:id', deleteInterview);
 

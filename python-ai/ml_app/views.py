@@ -1,4 +1,7 @@
 import json
+from functools import wraps
+from hmac import compare_digest
+from django.conf import settings
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from pathlib import Path
@@ -12,10 +15,21 @@ from prediction.skill_gap_analyzer import analyze as analyze_skill_gap
 from ml_app.ml_models.learning_roadmap import generate_roadmap
 
 
+def require_service(view):
+    @wraps(view)
+    def wrapped(request, *args, **kwargs):
+        supplied_key = request.headers.get('X-SkillSync-Service-Key', '')
+        if settings.SERVICE_KEY and not compare_digest(supplied_key.encode(), settings.SERVICE_KEY.encode()):
+            return JsonResponse({'error': 'Service authorization required'}, status=403)
+        return view(request, *args, **kwargs)
+    return wrapped
+
+
 def health(request):
     return JsonResponse({'status': 'ok', 'service': 'SkillSync AI'})
 
 
+@require_service
 def careers(request):
     return JsonResponse({'careers': [
         'Frontend Developer', 'Backend Developer', 'Full Stack Developer',
@@ -26,6 +40,7 @@ def careers(request):
 
 
 @csrf_exempt
+@require_service
 def profile_analysis(request):
     if request.method != 'POST': return JsonResponse({'error': 'POST required'}, status=405)
     try:
@@ -42,6 +57,7 @@ def profile_analysis(request):
 
 
 @csrf_exempt
+@require_service
 def career_role(request):
     if request.method != 'POST': return JsonResponse({'error': 'POST required'}, status=405)
     try:
@@ -62,6 +78,7 @@ def career_role(request):
 
 
 @csrf_exempt
+@require_service
 def skill_gap(request):
     if request.method != 'POST': return JsonResponse({'error': 'POST required'}, status=405)
     try:
@@ -72,6 +89,7 @@ def skill_gap(request):
 
 
 @csrf_exempt
+@require_service
 def learning_roadmap(request):
     if request.method != 'POST': return JsonResponse({'error': 'POST required'}, status=405)
     try:

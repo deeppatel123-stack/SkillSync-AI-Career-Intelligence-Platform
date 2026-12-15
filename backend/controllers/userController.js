@@ -6,9 +6,24 @@ const Application = require('../models/Application');
 async function getAllUsers(req, res) {
   try {
     const users = await User.find({ role: { $ne: 'superadmin' } }).select('-password');
-    res.json({ success: true, users: users.map(u => ({ id: u._id.toString(), name: u.name, email: u.email, role: u.role, isActive: u.isActive })) });
+    res.json({ success: true, users: users.map(u => ({ id: u.id, name: u.name, email: u.email, role: u.role, isActive: u.isActive, isVerified: u.isVerified })) });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
+  }
+}
+
+async function setOrganizationVerification(req, res, next) {
+  if (typeof req.body.isVerified !== 'boolean') return res.status(400).json({ success: false, message: 'Choose a verification status.' });
+  try {
+    const user = await User.findOneAndUpdate(
+      { _id: req.params.id, role: { $in: ['college', 'company'] } },
+      { $set: { isVerified: req.body.isVerified } },
+      { new: true },
+    );
+    if (!user) return res.status(404).json({ success: false, message: 'Organization not found.' });
+    return res.json({ success: true, isVerified: user.isVerified });
+  } catch (error) {
+    next(error);
   }
 }
 
@@ -66,23 +81,18 @@ async function changePassword(req, res) {
   }
 }
 
-async function toggleSaveOpportunity(req, res) {
+async function setSavedOpportunity(req, res) {
   try {
-    const opp = await Opportunity.findById(req.params.id);
-    if (!opp) return res.status(404).json({ success: false, message: 'Opportunity not found' });
-
-    const user = req.user;
-    const index = user.savedOpportunities.findIndex(id => id.toString() === opp._id.toString());
-
-    if (index > -1) {
-      user.savedOpportunities.splice(index, 1);
-      await user.save();
-      return res.json({ success: true, message: 'Removed from saved', saved: false });
+    const id = req.params.id;
+    if (!/^[a-f\d]{24}$/i.test(id)) return res.status(400).json({ success: false, message: 'Invalid opportunity ID' });
+    const saved = req.method === 'POST';
+    if (saved && !(await Opportunity.exists({ _id: id, reviewStatus: 'approved' }))) {
+      return res.status(404).json({ success: false, message: 'Opportunity not found' });
     }
-
-    user.savedOpportunities.push(opp._id);
-    await user.save();
-    res.json({ success: true, message: 'Opportunity saved', saved: true });
+    await User.updateOne({ _id: req.user._id }, {
+      [saved ? '$addToSet' : '$pull']: { savedOpportunities: id },
+    });
+    res.json({ success: true, saved });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -126,4 +136,4 @@ async function updateCareerGoals(req, res) {
   }
 }
 
-module.exports = { getAllUsers, getPlatformStats, updateProfile, deleteUser, changePassword, toggleSaveOpportunity, getSavedOpportunities, updateCareerGoals };
+module.exports = { getAllUsers, setOrganizationVerification, getPlatformStats, updateProfile, deleteUser, changePassword, setSavedOpportunity, getSavedOpportunities, updateCareerGoals };

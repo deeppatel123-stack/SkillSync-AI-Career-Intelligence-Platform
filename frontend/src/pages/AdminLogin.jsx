@@ -66,7 +66,7 @@ export default function AdminLogin() {
                             id="adminEmail"
                             type="email"
                             className="form-control"
-                            placeholder="admin@skillsync.com"
+                            placeholder="Enter your administrator email"
                             required
                           />
                         </div>

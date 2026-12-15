@@ -61,3 +61,13 @@ export function formatRoleLabel(role) {
   if (role === 'superadmin') return 'Admin';
   return role;
 }
+
+const studentReturnPaths = new Set([
+  '/opportunities', '/resume', '/applications', '/ai/career-role', '/ai/skill-gap',
+  '/student/dashboard', '/student/profile', '/student/interviews', '/student/saved',
+  '/student/drives', '/ai/profile-analysis', '/learning-hub/roadmap', '/profile', '/todo',
+]);
+
+export function isStudentReturnPath(pathname) {
+  return studentReturnPaths.has(pathname);
+}

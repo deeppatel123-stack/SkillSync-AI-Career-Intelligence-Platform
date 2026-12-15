@@ -64,6 +64,7 @@ export default function InternshipManager({ value = [], onChange, label = 'Inter
               </div>
               <button
                 type="button"
+                aria-label={'Remove ' + intern.role}
                 onClick={() => removeInternship(index)}
                 style={{
                   background: 'none', border: 'none', color: '#e53e3e',
@@ -84,34 +85,31 @@ export default function InternshipManager({ value = [], onChange, label = 'Inter
           padding: 16, marginTop: 8,
         }}>
           <div className="row g-2">
-            <div className="col-6">
+            <label className="col-12 col-sm-6"><span className="ai-form-label">Company name (required)</span>
               <input
                 type="text"
                 className="ai-form-input"
-                placeholder="Company Name *"
                 value={newInternship.company}
                 onChange={(e) => setNewInternship({ ...newInternship, company: e.target.value })}
               />
-            </div>
-            <div className="col-6">
+            </label>
+            <label className="col-12 col-sm-6"><span className="ai-form-label">Position (required)</span>
               <input
                 type="text"
                 className="ai-form-input"
-                placeholder="Role / Position *"
                 value={newInternship.role}
                 onChange={(e) => setNewInternship({ ...newInternship, role: e.target.value })}
               />
-            </div>
-            <div className="col-6">
+            </label>
+            <label className="col-12 col-sm-6"><span className="ai-form-label">Duration</span>
               <input
                 type="text"
                 className="ai-form-input"
-                placeholder="Duration (e.g., 3 months)"
                 value={newInternship.duration}
                 onChange={(e) => setNewInternship({ ...newInternship, duration: e.target.value })}
               />
-            </div>
-            <div className="col-6">
+            </label>
+            <label className="col-12 col-sm-6"><span className="ai-form-label">Work arrangement</span>
               <select
                 className="ai-form-input"
                 value={newInternship.mode}
@@ -122,17 +120,16 @@ export default function InternshipManager({ value = [], onChange, label = 'Inter
                 <option value="On-site">On-site</option>
                 <option value="Hybrid">Hybrid</option>
               </select>
-            </div>
-            <div className="col-12">
+            </label>
+            <label className="col-12"><span className="ai-form-label">Responsibilities</span>
               <textarea
                 className="ai-form-input"
-                placeholder="Description (optional)"
                 rows="2"
                 value={newInternship.description}
                 onChange={(e) => setNewInternship({ ...newInternship, description: e.target.value })}
                 style={{ minHeight: 60 }}
               />
-            </div>
+            </label>
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
             <button

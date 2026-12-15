@@ -60,8 +60,8 @@ export default function SkillGapAnalysis() {
               <form onSubmit={handleSubmit}>
                 <div className="row g-4">
                   <div className="col-md-6">
-                    <label className="ai-form-label">Target Career Role *</label>
-                    <select
+                    <label htmlFor="skillgapanalysis-target-career-role" className="ai-form-label">Target Career Role *</label>
+                    <select id="skillgapanalysis-target-career-role"
                       className="ai-form-input"
                       value={targetRole}
                       onChange={(e) => setTargetRole(e.target.value)}

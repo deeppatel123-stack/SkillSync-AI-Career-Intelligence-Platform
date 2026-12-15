@@ -1,6 +1,7 @@
 import { useState } from 'react';
 
 export default function ProjectManager({ value = [], onChange, label = 'Projects' }) {
+  const [error, setError] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [newProject, setNewProject] = useState({
     title: '',
@@ -12,6 +13,14 @@ export default function ProjectManager({ value = [], onChange, label = 'Projects
   function addProject() {
     if (!newProject.title.trim()) return;
 
+    for (const key of ['githubLink', 'liveLink']) {
+      const link = newProject[key].trim();
+      if (link && (!URL.canParse(link) || !['http:', 'https:'].includes(new URL(link).protocol))) {
+        setError('Enter a website address starting with https:// or http://.');
+        return;
+      }
+    }
+    setError('');
     onChange([
       ...value,
       {
@@ -72,6 +81,7 @@ export default function ProjectManager({ value = [], onChange, label = 'Projects
               </div>
               <button
                 type="button"
+                aria-label={'Remove ' + proj.title}
                 onClick={() => removeProject(index)}
                 style={{
                   background: 'none', border: 'none', color: '#e53e3e',
@@ -91,43 +101,40 @@ export default function ProjectManager({ value = [], onChange, label = 'Projects
           background: '#fff', border: '1px solid #4299e1', borderRadius: 8,
           padding: 16, marginTop: 8,
         }}>
+          {error && <p role="alert" className="text-danger">{error}</p>}
           <div className="row g-2">
-            <div className="col-12">
+            <label className="col-12"><span className="ai-form-label">Project title (required)</span>
               <input
                 type="text"
                 className="ai-form-input"
-                placeholder="Project Title *"
                 value={newProject.title}
                 onChange={(e) => setNewProject({ ...newProject, title: e.target.value })}
               />
-            </div>
-            <div className="col-12">
+            </label>
+            <label className="col-12"><span className="ai-form-label">Technologies, separated by commas</span>
               <input
                 type="text"
                 className="ai-form-input"
-                placeholder="Technologies Used (comma separated)"
                 value={newProject.technologies}
                 onChange={(e) => setNewProject({ ...newProject, technologies: e.target.value })}
               />
-            </div>
-            <div className="col-6">
+            </label>
+            <label className="col-12 col-sm-6"><span className="ai-form-label">GitHub URL</span>
               <input
                 type="url"
                 className="ai-form-input"
-                placeholder="GitHub Link (optional)"
                 value={newProject.githubLink}
                 onChange={(e) => setNewProject({ ...newProject, githubLink: e.target.value })}
               />
-            </div>
-            <div className="col-6">
+            </label>
+            <label className="col-12 col-sm-6"><span className="ai-form-label">Project website URL</span>
               <input
                 type="url"
                 className="ai-form-input"
-                placeholder="Live Demo Link (optional)"
                 value={newProject.liveLink}
                 onChange={(e) => setNewProject({ ...newProject, liveLink: e.target.value })}
               />
-            </div>
+            </label>
           </div>
           <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
             <button
@@ -142,7 +149,7 @@ export default function ProjectManager({ value = [], onChange, label = 'Projects
             <button
               type="button"
               className="ai-btn-secondary"
-              onClick={() => setShowForm(false)}
+              onClick={() => { setError(''); setShowForm(false); }}
               style={{ padding: '8px 16px', fontSize: 13 }}
             >
               Cancel

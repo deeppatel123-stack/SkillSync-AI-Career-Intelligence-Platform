@@ -1,113 +1,108 @@
-﻿import { useState } from 'react';
-import { Link } from 'react-router-dom';
+﻿import { categories, usePublicOpenings } from '../utils/publicOpenings';
+import { Link, useNavigate } from 'react-router-dom';
 import PublicNavbar from '../components/PublicNavbar';
 import Footer from '../components/Footer';
+import { getDashboardPath, getSession } from '../utils/userSession';
 import '../styles/landing.css';
 
 const portals = [
   {
     id: 'student', title: 'Students', icon: 'mortarboard', action: 'Create student account',
     description: 'Build your résumé, find roles worth applying for, and see where each application stands.',
-    previewTitle: 'Your opportunity tracker', previewDescription: 'Keep deadlines and next steps in one place.',
-    rows: [
-      ['Frontend Engineering Intern', 'Internship', 'Shortlisted', 'green', 'code-slash'],
-      ['Campus Design Sprint', 'Hackathon', 'Saved', 'sand', 'lightning-charge'],
-      ['Graduate Product Analyst', 'Job', 'Interview', 'lilac', 'bar-chart'],
-    ],
     steps: [['person-vcard', 'Build your profile'], ['compass', 'Find an opportunity'], ['calendar2-check', 'Track your next step']],
   },
   {
     id: 'college', title: 'Colleges', icon: 'buildings', action: 'Create college account',
     description: 'Coordinate placement drives, publish college events, and help students stay informed.',
-    previewTitle: 'Your placement activity', previewDescription: 'Publish events and manage recruiting on campus.',
-    rows: [
-      ['Autumn Placement Drive', 'Campus drive', 'Open', 'green', 'building'],
-      ['Interview Preparation', 'Workshop', 'Upcoming', 'sand', 'chat-square-dots'],
-      ['Campus Careers Fair', 'Career fair', 'Upcoming', 'lilac', 'calendar3'],
-    ],
     steps: [['calendar-plus', 'Publish a drive'], ['people', 'Manage participation'], ['bar-chart', 'Review placement progress']],
   },
   {
     id: 'company', title: 'Companies', icon: 'briefcase', action: 'Create company account',
     description: 'Publish early-career roles, review applicants, and schedule interviews from the same workspace.',
-    previewTitle: 'Your recruitment pipeline', previewDescription: 'Move candidates from application to interview.',
-    rows: [
-      ['Software Engineering Intern', 'Internship', 'Review', 'sand', 'code-square'],
-      ['Junior Product Designer', 'Job', 'Shortlist', 'green', 'palette'],
-      ['Graduate Data Analyst', 'Job', 'Interview', 'lilac', 'bar-chart-line'],
-    ],
     steps: [['plus-circle', 'Post an opening'], ['file-earmark-text', 'Review applications'], ['calendar2-check', 'Schedule interviews']],
   },
 ];
 
 export default function Home() {
-  const [portal, setPortal] = useState(portals[0]);
+  const navigate = useNavigate();
+  const session = getSession();
+  const { openings, status, retry } = usePublicOpenings();
+  function search(event) {
+    event.preventDefault();
+    const params = new URLSearchParams();
+    for (const [key, value] of new FormData(event.currentTarget)) {
+      if (value.trim()) params.set(key, value.trim());
+    }
+    navigate({ pathname: '/explore', search: params.toString() });
+  }
 
   return (
     <div className="landing">
       <a className="site-skip" href="#main-content">Skip to content</a>
       <PublicNavbar />
       <main id="main-content" tabIndex={-1}>
-        <section className="landing-hero" aria-labelledby="landing-title">
-          <div className="landing-shell landing-hero-inner">
-            <div className="landing-hero-copy">
-              <p className="landing-kicker"><i className="bi bi-compass" aria-hidden="true" /> CAMPUS TO CAREER</p>
-              <h1 id="landing-title">Find your next <em>opportunity.</em></h1>
-              <p className="landing-intro">Discover jobs and internships, build your résumé, and manage every application in one place.</p>
-              <div className="landing-actions">
-                <Link to="/explore" className="landing-button landing-button-primary">
-                  Explore opportunities <i className="bi bi-arrow-up-right" aria-hidden="true" />
-                </Link>
-                <Link to="/register" className="landing-button landing-button-outline">Create an account</Link>
-              </div>
+        <section className="discovery-hero" aria-labelledby="landing-title">
+          <div className="landing-shell discovery-inner">
+            <div className="discovery-copy">
+              <h1 id="landing-title">Where campus meets <em>opportunity.</em></h1>
+              <p>Find your first role, join a campus event, or bring your next hire onto the team.</p>
             </div>
-
-            <div className="landing-demo" aria-label="Interactive workspace preview">
-              <div className="landing-demo-top">
-                <span><i className="bi bi-intersect" aria-hidden="true" /> Workspace preview</span>
-                <small>Sample data</small>
-              </div>
-              <div className="landing-demo-body">
-                <div className="landing-demo-switch" aria-label="Preview a portal">
-                  {portals.map((item) => (
-                    <button type="button" key={item.id} onClick={() => setPortal(item)} aria-pressed={item.id === portal.id}>
-                      <i className={`bi bi-${item.icon}`} aria-hidden="true" /> {item.title}
-                    </button>
-                  ))}
-                </div>
-                <div className="landing-demo-panel" aria-live="polite">
-                  <h2>{portal.previewTitle}</h2>
-                  <p>{portal.previewDescription}</p>
-                  <ul className="landing-demo-rows">
-                    {portal.rows.map(([title, type, status, tone, icon]) => (
-                      <li key={title}>
-                        <span className={`landing-demo-icon tone-${tone}`}><i className={`bi bi-${icon}`} aria-hidden="true" /></span>
-                        <span className="landing-demo-row-text"><strong>{title}</strong><small>{type}</small></span>
-                        <span className={`landing-demo-status tone-${tone}`}>{status}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-                <Link className="landing-demo-link" to={`/register?role=${portal.id}`}>{portal.action} <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
-              </div>
-            </div>
+            <form className="discovery-search" role="search" onSubmit={search}>
+              <label htmlFor="home-query">Keywords or location</label>
+              <input id="home-query" type="search" name="q" placeholder="Role, organization, or city" />
+              <label htmlFor="home-type">Opportunity type</label>
+              <select id="home-type" name="type"><option value="">All opportunities</option>
+                {categories.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+              <button className="landing-button" type="submit"><i className="bi bi-search" aria-hidden="true" /> Search opportunities</button>
+            </form>
           </div>
         </section>
 
-        <div className="landing-category-band">
-          <div className="landing-shell landing-category-inner">
-            <span>Browse by type</span>
-            <Link to="/explore?type=job"><i className="bi bi-briefcase" aria-hidden="true" /> Jobs <i className="bi bi-arrow-up-right" aria-hidden="true" /></Link>
-            <Link to="/explore?type=internship"><i className="bi bi-lightning-charge" aria-hidden="true" /> Internships <i className="bi bi-arrow-up-right" aria-hidden="true" /></Link>
-            <Link to="/explore?type=hackathon"><i className="bi bi-code-slash" aria-hidden="true" /> Hackathons <i className="bi bi-arrow-up-right" aria-hidden="true" /></Link>
-            <Link to="/explore?type=event"><i className="bi bi-calendar3" aria-hidden="true" /> Events <i className="bi bi-arrow-up-right" aria-hidden="true" /></Link>
-          </div>
-        </div>
+        <section className="landing-shell category-directory" aria-label="Browse by opportunity type">
+          {categories.map(([key, label, icon, description]) => (
+            <Link key={key} to={'/explore?type=' + key}>
+              <i className={'bi bi-' + icon + ' directory-icon'} aria-hidden="true" />
+              <strong>{label}</strong><span>{description}</span><i className="bi bi-arrow-up-right" aria-hidden="true" />
+            </Link>
+          ))}
+        </section>
 
+        <section className="landing-shell landing-section board-section" aria-labelledby="board-heading">
+          <header className="board-heading landing-section-heading">
+            <div><h2 id="board-heading">Open for applications</h2><p>Current openings from colleges and hiring teams.</p></div>
+            <Link className="landing-role-link" to="/explore">View all opportunities <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
+          </header>
+          {status === 'loading' && <p className="board-message" role="status">Loading openings...</p>}
+          {status === 'error' && <div className="board-message" role="alert">We could not load openings. <button className="landing-button landing-button-outline" onClick={retry}>Try again</button></div>}
+          {status === 'loaded' && (openings.length ? <ul className="opening-list">{openings.slice(0, 4).map(item => (
+            <li key={item.id}><Link to={'/explore?opening=' + encodeURIComponent(item.id)}>
+              <span className="public-opportunity-type">{item.type}</span><strong>{item.title}</strong>
+              <span>{[item.organizerName, item.location].filter(Boolean).join(' / ')}</span><i className="bi bi-arrow-right" aria-hidden="true" />
+            </Link></li>
+          ))}</ul> : <p className="board-message">There are no open listings right now. You can build your profile and prepare your resume while you wait.</p>)}
+        </section>
+
+        <section className="journey-section" aria-labelledby="journey-title">
+          <div className="landing-shell landing-section">
+            <header className="landing-section-heading"><h2 id="journey-title">From discovery to interview</h2>
+              <p>Keep the details of your job search together as you move through each stage.</p>
+            </header>
+            <ol className="journey-list">
+              {[
+                ['Find a role', 'Read the eligibility criteria and deadline. Save an opening in your student workspace to revisit it later.', '/explore', 'Find openings'],
+                ['Prepare your application', 'Add your education, skills, and project links to your profile. Export your resume and attach it when you apply.', '/student/profile', 'Edit your profile'],
+                ['Follow your progress', 'Review the applications you have sent. When an employer schedules an interview, find the date and meeting details in your workspace.', '/student/interviews', 'Check interviews'],
+              ].map(([title, description, path, action]) => <li key={path}>
+                <h3>{title}</h3><p>{description}</p><Link className="landing-role-link" to={path}>{action} <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
+              </li>)}
+            </ol>
+          </div>
+        </section>
         <section id="portals" className="landing-shell landing-section" aria-labelledby="portals-title">
           <header className="landing-section-heading">
-            <h2 id="portals-title">A workspace for your role.</h2>
-            <p>See what you can do from your first day on SkillSync.</p>
+            <h2 id="portals-title">Choose your workspace</h2>
+            <p>Select your account type to get started.</p>
           </header>
           <div className="landing-role-grid">
             {portals.map(({ id, title, icon, description, action, steps }) => (
@@ -118,7 +113,7 @@ export default function Home() {
                 <ul className="landing-role-steps">
                   {steps.map(([stepIcon, label]) => <li key={label}><i className={`bi bi-${stepIcon}`} aria-hidden="true" /> {label}</li>)}
                 </ul>
-                <Link to={`/register?role=${id}`} className="landing-role-link">{action} <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
+                <Link to={session?.role === id ? getDashboardPath(id) : `/register?role=${id}`} className="landing-role-link">{session?.role === id ? `Open your workspace` : action} <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
               </article>
             ))}
           </div>
@@ -128,15 +123,25 @@ export default function Home() {
           <div className="landing-shell landing-career-inner">
             <div>
               <h2 id="career-title">Prepare for the role you want.</h2>
-              <Link to="/register?role=student" className="landing-button landing-button-light">
-                Get started as a student <i className="bi bi-arrow-up-right" aria-hidden="true" />
-              </Link>
+              <p>Start with your experience. Use your profile to decide where to apply and what to learn next.</p>
             </div>
             <div className="landing-career-list">
-              <div><i className="bi bi-file-earmark-person" aria-hidden="true" /><div><h3>Résumé builder</h3><p>Turn your profile, projects, and skills into a résumé you can export.</p></div></div>
-              <div><i className="bi bi-signpost-split" aria-hidden="true" /><div><h3>Career recommendations</h3><p>Explore roles that use the skills you already have.</p></div></div>
-              <div><i className="bi bi-map" aria-hidden="true" /><div><h3>Skill gaps and learning roadmaps</h3><p>Compare your skills with a target role and plan what to learn next.</p></div></div>
+              <div><i className="bi bi-file-earmark-person" aria-hidden="true" /><div><h3>Résumé builder</h3><p>Turn your profile, projects, and skills into a résumé you can export.</p><Link to="/resume">Build your resume <i className="bi bi-arrow-right" aria-hidden="true" /></Link></div></div>
+              <div><i className="bi bi-signpost-split" aria-hidden="true" /><div><h3>Career recommendations</h3><p>Explore roles that use the skills you already have.</p><Link to="/ai/career-role">Explore career paths <i className="bi bi-arrow-right" aria-hidden="true" /></Link></div></div>
+              <div><i className="bi bi-map" aria-hidden="true" /><div><h3>Skill gaps and learning roadmaps</h3><p>Compare your skills with a target role and plan what to learn next.</p><Link to="/ai/skill-gap">Review your skills <i className="bi bi-arrow-right" aria-hidden="true" /></Link></div></div>
             </div>
+          </div>
+        </section>
+        <section className="landing-shell landing-section landing-guide" aria-labelledby="guide-heading">
+          <h2 id="guide-heading">Before you apply</h2>
+          <div>
+            {[
+              ['Can I browse before creating an account?', 'Yes. Open a listing to read its requirements, benefits, and deadline. Sign in with a student account when you are ready to apply.', '/explore', 'Browse the directory'],
+              ['What should I prepare for an application?', 'Review the eligibility requirements first. From your student workspace you can attach your resume and include a message to the organizer.', '/resume', 'Prepare your resume'],
+              ['Where can I check my application status?', 'Open Applications to see the current status and submitted details. Scheduled interviews appear in the Interviews section of your workspace.', '/applications', 'View applications'],
+            ].map(([question, answer, path, action]) => <details key={question}>
+              <summary>{question}</summary><p>{answer}</p><Link to={path} className="landing-role-link">{action} <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
+            </details>)}
           </div>
         </section>
       </main>

@@ -182,20 +182,20 @@ export default function CampusDrives() {
                   <div className="modal-body">
                     <div className="row g-3">
                       <div className="col-md-6">
-                        <label className="form-label fw-semibold">Drive Title</label>
-                        <input type="text" className="form-control" required value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder="e.g. TCS CodeVita Campus Drive 2026" />
+                        <label htmlFor="campusdrives-drive-title" className="form-label fw-semibold">Drive Title</label>
+                        <input id="campusdrives-drive-title" type="text" className="form-control" required value={form.title} onChange={e => setForm({...form, title: e.target.value})} placeholder="Enter the drive name" />
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label fw-semibold">Company Name</label>
-                        <input type="text" className="form-control" required value={form.companyName} onChange={e => setForm({...form, companyName: e.target.value})} placeholder="e.g. Tata Consultancy Services" />
+                        <label htmlFor="campusdrives-company-name" className="form-label fw-semibold">Company Name</label>
+                        <input id="campusdrives-company-name" type="text" className="form-control" required value={form.companyName} onChange={e => setForm({...form, companyName: e.target.value})} placeholder="Enter the hiring organization" />
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label fw-semibold">Role Offered</label>
-                        <input type="text" className="form-control" required value={form.role} onChange={e => setForm({...form, role: e.target.value})} placeholder="e.g. System Engineer" />
+                        <label htmlFor="campusdrives-role-offered" className="form-label fw-semibold">Role Offered</label>
+                        <input id="campusdrives-role-offered" type="text" className="form-control" required value={form.role} onChange={e => setForm({...form, role: e.target.value})} placeholder="Enter the position title" />
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label fw-semibold">Drive Type</label>
-                        <select className="form-select" value={form.type} onChange={e => setForm({...form, type: e.target.value})}>
+                        <label htmlFor="campusdrives-drive-type" className="form-label fw-semibold">Drive Type</label>
+                        <select id="campusdrives-drive-type" className="form-select" value={form.type} onChange={e => setForm({...form, type: e.target.value})}>
                           <option value="placement">Full-time Placement</option>
                           <option value="internship">Internship Drive</option>
                           <option value="company_visit">Company Visit</option>
@@ -203,32 +203,32 @@ export default function CampusDrives() {
                         </select>
                       </div>
                       <div className="col-md-4">
-                        <label className="form-label fw-semibold">Eligible Department</label>
-                        <input type="text" className="form-control" value={form.department} onChange={e => setForm({...form, department: e.target.value})} placeholder="CSE, IT, ECE or All" />
+                        <label htmlFor="campusdrives-eligible-department" className="form-label fw-semibold">Eligible Department</label>
+                        <input id="campusdrives-eligible-department" type="text" className="form-control" value={form.department} onChange={e => setForm({...form, department: e.target.value})} placeholder="Eligible departments" />
                       </div>
                       <div className="col-md-4">
-                        <label className="form-label fw-semibold">Minimum CGPA</label>
-                        <input type="number" step="0.1" className="form-control" value={form.minCgpa} onChange={e => setForm({...form, minCgpa: e.target.value})} />
+                        <label htmlFor="campusdrives-minimum-cgpa" className="form-label fw-semibold">Minimum CGPA</label>
+                        <input id="campusdrives-minimum-cgpa" type="number" step="0.1" className="form-control" value={form.minCgpa} onChange={e => setForm({...form, minCgpa: e.target.value})} />
                       </div>
                       <div className="col-md-4">
-                        <label className="form-label fw-semibold">Mode</label>
-                        <select className="form-select" value={form.mode} onChange={e => setForm({...form, mode: e.target.value})}>
+                        <label htmlFor="campusdrives-mode" className="form-label fw-semibold">Mode</label>
+                        <select id="campusdrives-mode" className="form-select" value={form.mode} onChange={e => setForm({...form, mode: e.target.value})}>
                           <option value="on-campus">On Campus</option>
                           <option value="online">Online / Remote</option>
                           <option value="hybrid">Hybrid</option>
                         </select>
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label fw-semibold">Drive Date</label>
-                        <input type="date" className="form-control" required value={form.driveDate} onChange={e => setForm({...form, driveDate: e.target.value})} />
+                        <label htmlFor="campusdrives-drive-date" className="form-label fw-semibold">Drive Date</label>
+                        <input id="campusdrives-drive-date" type="date" className="form-control" required value={form.driveDate} onChange={e => setForm({...form, driveDate: e.target.value})} />
                       </div>
                       <div className="col-md-6">
-                        <label className="form-label fw-semibold">Application Deadline</label>
-                        <input type="date" className="form-control" required value={form.deadline} onChange={e => setForm({...form, deadline: e.target.value})} />
+                        <label htmlFor="campusdrives-application-deadline" className="form-label fw-semibold">Application Deadline</label>
+                        <input id="campusdrives-application-deadline" type="date" className="form-control" required value={form.deadline} onChange={e => setForm({...form, deadline: e.target.value})} />
                       </div>
                       <div className="col-12">
-                        <label className="form-label fw-semibold">Required Skills (Comma separated)</label>
-                        <input type="text" className="form-control" value={form.requiredSkills} onChange={e => setForm({...form, requiredSkills: e.target.value})} placeholder="Java, Python, SQL, DSA" />
+                        <label htmlFor="campusdrives-required-skills-comma-separated" className="form-label fw-semibold">Required Skills (Comma separated)</label>
+                        <input id="campusdrives-required-skills-comma-separated" type="text" className="form-control" value={form.requiredSkills} onChange={e => setForm({...form, requiredSkills: e.target.value})} placeholder="Separate skills with commas" />
                       </div>
                     </div>
                   </div>

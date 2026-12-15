@@ -2,12 +2,11 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import PageHeading from '../components/PageHeading';
-import { demoStudent } from '../data/mockData';
 import { opportunityApi, interviewApi, userApi } from '../utils/api';
 import { getSession } from '../utils/userSession';
 
 export default function StudentDashboard() {
-  const currentUser = getSession() || demoStudent;
+  const currentUser = getSession();
   const [stats, setStats] = useState({
     totalApplications: 0,
     availableOpportunities: 0,

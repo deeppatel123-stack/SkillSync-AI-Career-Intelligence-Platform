@@ -90,32 +90,32 @@ export default function CareerRoleRecommendation() {
               <form onSubmit={handleSubmit}>
                 <div className="row g-4">
                   <div className="col-md-4">
-                    <label className="ai-form-label">Projects Count</label>
-                    <input
+                    <label htmlFor="careerrolerecommendation-projects-count" className="ai-form-label">Projects Count</label>
+                    <input id="careerrolerecommendation-projects-count"
                       type="number" min="0" max="20" className="ai-form-input"
                       value={projectsCount} onChange={(e) => setProjectsCount(e.target.value)}
-                      placeholder="e.g. 3"
+                      placeholder="Number of projects"
                     />
                   </div>
                   <div className="col-md-4">
-                    <label className="ai-form-label">Internship Count</label>
-                    <input
+                    <label htmlFor="careerrolerecommendation-internship-count" className="ai-form-label">Internship Count</label>
+                    <input id="careerrolerecommendation-internship-count"
                       type="number" min="0" max="10" className="ai-form-input"
                       value={internshipCount} onChange={(e) => setInternshipCount(e.target.value)}
-                      placeholder="e.g. 1"
+                      placeholder="Number of internships"
                     />
                   </div>
                   <div className="col-md-4">
-                    <label className="ai-form-label">Certification Count</label>
-                    <input
+                    <label htmlFor="careerrolerecommendation-certification-count" className="ai-form-label">Certification Count</label>
+                    <input id="careerrolerecommendation-certification-count"
                       type="number" min="0" max="20" className="ai-form-input"
                       value={certificationCount} onChange={(e) => setCertificationCount(e.target.value)}
-                      placeholder="e.g. 2"
+                      placeholder="Number of certifications"
                     />
                   </div>
                   <div className="col-md-6">
-                    <label className="ai-form-label">Interested Domain *</label>
-                    <select
+                    <label htmlFor="careerrolerecommendation-interested-domain" className="ai-form-label">Interested Domain *</label>
+                    <select id="careerrolerecommendation-interested-domain"
                       className="ai-form-input"
                       value={interestedDomain}
                       onChange={(e) => setInterestedDomain(e.target.value)}

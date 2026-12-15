@@ -195,7 +195,7 @@ export default function CompanyDashboard() {
                           <h6 className="fw-bold mb-0">{inv.studentName} - {inv.jobTitle}</h6>
                           <span className="badge bg-success-subtle text-success text-uppercase px-2 py-1">{inv.interviewType}</span>
                         </div>
-                        <p className="text-muted small mb-2"><i className="bi bi-calendar-check me-1" />{new Date(inv.scheduledAt).toLocaleString()}</p>
+                        <p className="text-muted small mb-2"><i className="bi bi-calendar-check me-1" />{new Date(inv.scheduledAt).toLocaleString('en')}</p>
                         {inv.meetingLink && (
                           <a href={inv.meetingLink} target="_blank" rel="noreferrer" className="btn btn-sm btn-outline-primary py-1 px-3">
                             <i className="bi bi-link-45deg me-1" /> Join Meeting

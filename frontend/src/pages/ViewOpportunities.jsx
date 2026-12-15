@@ -7,7 +7,7 @@ import { getSession } from '../utils/userSession';
 
 const types = { job: 'Job', internship: 'Internship', hackathon: 'Hackathon', event: 'Event' };
 const reviews = { approved: 'Approved', rejected: 'Rejected', pending: 'Pending review' };
-const formatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+const formatter = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeZone: 'UTC' });
 
 function isClosed(opportunity) {
   return opportunity.status === 'closed' || new Date(opportunity.deadline) < new Date();

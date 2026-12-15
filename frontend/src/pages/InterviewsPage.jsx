@@ -79,7 +79,7 @@ export default function InterviewsPage() {
                     <div className="row g-2 text-muted small">
                       <div className="col-6"><i className="bi bi-person me-1" />Candidate: <strong>{inv.studentName}</strong></div>
                       <div className="col-6"><i className="bi bi-person-badge me-1" />Interviewer: <strong>{inv.interviewerName}</strong></div>
-                      <div className="col-12"><i className="bi bi-calendar3 me-1" />Scheduled At: <strong className="text-dark">{new Date(inv.scheduledAt).toLocaleString()}</strong></div>
+                      <div className="col-12"><i className="bi bi-calendar3 me-1" />Scheduled At: <strong className="text-dark">{new Date(inv.scheduledAt).toLocaleString('en')}</strong></div>
                     </div>
                   </div>
 

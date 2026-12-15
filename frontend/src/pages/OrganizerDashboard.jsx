@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
-import { demoOrganizer } from '../data/mockData';
 import { opportunityApi } from '../utils/api';
 import { aiApi } from '../utils/aiApi';
 import { getSession } from '../utils/userSession';
 
 export default function OrganizerDashboard() {
   const session = getSession();
-  const currentUser = session || demoOrganizer;
+  const currentUser = session;
   const isCompany = currentUser.role === 'company';
   const [stats, setStats] = useState({ activeOpportunities: 0, totalApplications: 0, pendingReview: 0, responseRate: 0 });
   const [companyStats, setCompanyStats] = useState(null);

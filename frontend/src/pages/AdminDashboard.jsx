@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import PageHeading from '../components/PageHeading';
-import { demoAdmin } from '../data/mockData';
 import { applicationApi, opportunityApi, userApi } from '../utils/api';
 import { aiApi } from '../utils/aiApi';
 import { getSession, setSession } from '../utils/userSession';
@@ -65,7 +64,7 @@ function OpportunityDetailsModal({ opportunity, organizerName, onClose }) {
                 </div>
                 <div className="col-md-6">
                   <h6 className="text-muted">Deadline</h6>
-                  <p>{new Date(opportunity.deadline).toLocaleDateString()}</p>
+                  <p>{new Date(opportunity.deadline).toLocaleDateString('en')}</p>
                 </div>
                 <div className="col-md-6">
                   <h6 className="text-muted">Location</h6>
@@ -165,7 +164,7 @@ function ApplicationDetailsModal({ application, opportunity, student, onClose, o
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
-  const adminUser = getSession() || demoAdmin;
+  const adminUser = getSession();
   const [section, setSection] = useState('dashboard');
   const [profileEditing, setProfileEditing] = useState(false);
   const [profile, setProfile] = useState({
@@ -515,7 +514,7 @@ export default function AdminDashboard() {
                         <i className="bi bi-people-fill" /> {appCount} Application{appCount !== 1 ? 's' : ''}
                       </span>
                       <span>
-                        <i className="bi bi-calendar-event" /> Deadline: {new Date(opp.deadline).toLocaleDateString()}
+                        <i className="bi bi-calendar-event" /> Deadline: {new Date(opp.deadline).toLocaleDateString('en')}
                       </span>
                       <span className={`badge ${deadlinePassed ? 'bg-danger' : 'bg-success'}`}>
                         {deadlinePassed ? 'Closed' : 'Open'}

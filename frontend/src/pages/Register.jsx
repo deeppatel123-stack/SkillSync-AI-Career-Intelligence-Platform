@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import AuthNavbar from '../components/AuthNavbar';
 import AuthSidePanel from '../components/AuthSidePanel';
 import { authApi } from '../utils/api';
-import { getDashboardPath, setSession } from '../utils/userSession';
+import { getDashboardPath, isStudentReturnPath, setSession } from '../utils/userSession';
 
 export default function Register() {
   const navigate = useNavigate();
@@ -18,12 +18,18 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const name = e.target.name.value.trim();
+    if (!name) {
+      setError('Enter your full name.');
+      e.target.name.focus();
+      return;
+    }
     const password = e.target.password.value;
     const confirmPassword = e.target.confirmPassword.value;
     const role = e.target.role.value;
 
     if (password !== confirmPassword) {
-      setError('Passwords do not match!');
+      setError('Enter the same password in both fields.');
       return;
     }
     if (!role) {
@@ -35,14 +41,14 @@ export default function Register() {
     setLoading(true);
     try {
       const data = await authApi.register({
-        name: e.target.name.value.trim(),
+        name,
         email: e.target.email.value.trim(),
         password,
         role,
       });
       setSession(data.user);
       const from = location.state?.from;
-      if (role === 'student' && from?.pathname === '/opportunities') {
+      if (role === 'student' && isStudentReturnPath(from?.pathname)) {
         navigate({ pathname: from.pathname, search: from.search }, { replace: true });
       } else {
         navigate(getDashboardPath(role), { replace: true });
@@ -104,7 +110,7 @@ export default function Register() {
                                 name="email"
                                 type="email"
                                 className="form-control"
-                                placeholder="your.email@example.com"
+                                placeholder="Enter your email address"
                                 required
                               />
                             </div>
@@ -138,7 +144,8 @@ export default function Register() {
                                   name="password"
                                   type={showPassword ? 'text' : 'password'}
                                   className="form-control"
-                                  placeholder="Create a password"
+                                  placeholder="At least 6 characters"
+                                  autoComplete="new-password" minLength={6}
                                   required
                                 />
                                 <button
@@ -164,6 +171,7 @@ export default function Register() {
                                   type={showConfirmPassword ? 'text' : 'password'}
                                   className="form-control"
                                   placeholder="Re-enter your password"
+                                  autoComplete="new-password"
                                   required
                                 />
                                 <button
@@ -186,7 +194,7 @@ export default function Register() {
 
                       <div className="auth-footer">
                         <p>
-                          Already have an account? <Link to="/login">Login here</Link>
+                          Already have an account? <Link to="/login" state={location.state}>Sign in</Link>
                         </p>
                       </div>
                     </div>

@@ -83,7 +83,7 @@ export default function AddOpportunity() {
               <label htmlFor="title">
                 Title <span className="required">*</span>
               </label>
-              <input type="text" id="title" name="title" value={form.title} onChange={handleChange} placeholder="e.g. Frontend Engineering Internship" required />
+              <input type="text" id="title" name="title" value={form.title} onChange={handleChange} placeholder="Enter the opportunity title" required />
             </div>
 
             <div className="form-group">
@@ -115,7 +115,7 @@ export default function AddOpportunity() {
               </div>
               <div className="form-group">
                 <label htmlFor="location">Location</label>
-                <input type="text" id="location" name="location" value={form.location} onChange={handleChange} placeholder="e.g., Remote, On-site, Hybrid" />
+                <input type="text" id="location" name="location" value={form.location} onChange={handleChange} placeholder="City or work arrangement" />
               </div>
             </div>
 

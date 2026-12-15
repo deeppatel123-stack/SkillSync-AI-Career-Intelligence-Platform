@@ -86,7 +86,7 @@ function ApplicationDetailsModal({ application, opportunity, onClose, isOrganize
         <h3>Recruiter notes</h3>
         {(application.recruiterNotes || []).map((note, index) => <div key={index} className="mb-2">
           <p className="mb-0">{note.note}</p>
-          <small className="text-muted">{note.addedBy} · {new Date(note.createdAt).toLocaleDateString()}</small>
+          <small className="text-muted">{note.addedBy} · {new Date(note.createdAt).toLocaleDateString('en')}</small>
         </div>)}
         {!application.recruiterNotes?.length && <p className="text-muted">No recruiter notes yet.</p>}
         {canAddNote && <form className="d-flex gap-2" onSubmit={(event) => {

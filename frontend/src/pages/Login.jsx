@@ -3,13 +3,13 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthNavbar from '../components/AuthNavbar';
 import AuthSidePanel from '../components/AuthSidePanel';
 import { authApi } from '../utils/api';
-import { getDashboardPath, setSession } from '../utils/userSession';
+import { getDashboardPath, isStudentReturnPath, setSession } from '../utils/userSession';
 
 export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const from = location.state?.from;
-  const registration = from?.pathname === '/opportunities' ? '/register?role=student' : '/register';
+  const registration = isStudentReturnPath(from?.pathname) ? '/register?role=student' : '/register';
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -23,7 +23,7 @@ export default function Login() {
       const password = e.target.loginPassword.value;
       const data = await authApi.login({ email, password });
       setSession(data.user);
-      if (data.user.role === 'student' && from?.pathname === '/opportunities') {
+      if (data.user.role === 'student' && isStudentReturnPath(from?.pathname)) {
         navigate({ pathname: from.pathname, search: from.search }, { replace: true });
       } else {
         navigate(getDashboardPath(data.user.role), { replace: true });
@@ -74,7 +74,7 @@ export default function Login() {
                             type="email"
                             autoComplete="username"
                             className="form-control"
-                            placeholder="your.email@example.com"
+                            placeholder="Enter your email address"
                             required
                           />
                         </div>

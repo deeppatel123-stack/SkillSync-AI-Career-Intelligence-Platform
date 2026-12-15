@@ -92,27 +92,27 @@ export default function CandidateSearch() {
                 id="candidate-skills"
                 type="text"
                 className="form-control"
-                placeholder="e.g. React, Node, Python, SQL"
+                placeholder="Enter skills separated by commas"
                 value={skills}
                 onChange={e => setSkills(e.target.value)}
               />
             </div>
 
             <div className="col-md-3">
-              <label className="form-label small fw-semibold text-muted">Minimum CGPA</label>
-              <input
+              <label htmlFor="candidatesearch-minimum-cgpa" className="form-label small fw-semibold text-muted">Minimum CGPA</label>
+              <input id="candidatesearch-minimum-cgpa"
                 type="number"
                 step="0.5"
                 className="form-control"
-                placeholder="e.g. 7.5"
+                placeholder="Minimum grade point average"
                 value={minCgpa}
                 onChange={e => setMinCgpa(e.target.value)}
               />
             </div>
 
             <div className="col-md-3">
-              <label className="form-label small fw-semibold text-muted">Department / Branch</label>
-              <select className="form-select" value={branch} onChange={e => {
+              <label htmlFor="candidatesearch-department-branch" className="form-label small fw-semibold text-muted">Department / Branch</label>
+              <select id="candidatesearch-department-branch" className="form-select" value={branch} onChange={e => {
                 setBranch(e.target.value);
                 setError('');
                 setLoading(true);
@@ -228,7 +228,7 @@ export default function CandidateSearch() {
                     </div>
                     <div className="mb-3">
                       <label htmlFor="interview-link" className="form-label fw-semibold">Meeting link</label>
-                      <input id="interview-link" type="url" className="form-control" placeholder="https://meet.google.com/..." value={scheduleForm.meetingLink} onChange={e => setScheduleForm({...scheduleForm, meetingLink: e.target.value})} />
+                      <input id="interview-link" type="url" className="form-control" placeholder="Meeting URL" value={scheduleForm.meetingLink} onChange={e => setScheduleForm({...scheduleForm, meetingLink: e.target.value})} />
                     </div>
                     <div className="mb-3">
                       <label htmlFor="interview-notes" className="form-label fw-semibold">Notes for the candidate</label>

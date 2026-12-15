@@ -59,8 +59,8 @@ export default function StudentManagement() {
             </div>
 
             <div className="col-md-3">
-              <label className="form-label small fw-semibold text-muted">Department / Branch</label>
-              <select className="form-select" value={department} onChange={e => setDepartment(e.target.value)}>
+              <label htmlFor="studentmanagement-department-branch" className="form-label small fw-semibold text-muted">Department / Branch</label>
+              <select id="studentmanagement-department-branch" className="form-select" value={department} onChange={e => setDepartment(e.target.value)}>
                 <option value="all">All Departments</option>
                 <option value="Computer Science">Computer Science / IT</option>
                 <option value="Electronics">Electronics / ECE</option>
@@ -70,8 +70,8 @@ export default function StudentManagement() {
             </div>
 
             <div className="col-md-2">
-              <label className="form-label small fw-semibold text-muted">Semester</label>
-              <select className="form-select" value={semester} onChange={e => setSemester(e.target.value)}>
+              <label htmlFor="studentmanagement-semester" className="form-label small fw-semibold text-muted">Semester</label>
+              <select id="studentmanagement-semester" className="form-select" value={semester} onChange={e => setSemester(e.target.value)}>
                 <option value="all">All Semesters</option>
                 <option value="Sem 1">Sem 1</option>
                 <option value="Sem 2">Sem 2</option>
@@ -85,20 +85,20 @@ export default function StudentManagement() {
             </div>
 
             <div className="col-md-2">
-              <label className="form-label small fw-semibold text-muted">Min CGPA</label>
-              <input
+              <label htmlFor="studentmanagement-min-cgpa" className="form-label small fw-semibold text-muted">Min CGPA</label>
+              <input id="studentmanagement-min-cgpa"
                 type="number"
                 step="0.5"
                 className="form-control"
-                placeholder="e.g. 7.5"
+                placeholder="Minimum grade point average"
                 value={minCgpa}
                 onChange={e => setMinCgpa(e.target.value)}
               />
             </div>
 
             <div className="col-md-2">
-              <label className="form-label small fw-semibold text-muted">Placement Status</label>
-              <select className="form-select" value={placementStatus} onChange={e => setPlacementStatus(e.target.value)}>
+              <label htmlFor="studentmanagement-placement-status" className="form-label small fw-semibold text-muted">Placement Status</label>
+              <select id="studentmanagement-placement-status" className="form-select" value={placementStatus} onChange={e => setPlacementStatus(e.target.value)}>
                 <option value="all">All Statuses</option>
                 <option value="unplaced">Unplaced</option>
                 <option value="placed">Placed</option>

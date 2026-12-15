@@ -58,8 +58,8 @@ export default function LearningRoadmap() {
               <form onSubmit={handleSubmit}>
                 <div className="row g-3">
                   <div className="col-md-8">
-                    <label className="ai-form-label">Select Career</label>
-                    <select
+                    <label htmlFor="learningroadmap-select-career" className="ai-form-label">Select Career</label>
+                    <select id="learningroadmap-select-career"
                       className="ai-form-input"
                       value={career}
                       onChange={(e) => setCareer(e.target.value)}

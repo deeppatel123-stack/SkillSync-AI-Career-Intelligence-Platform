@@ -30,10 +30,10 @@ export default function StudentProfile() {
       .then((data) => {
         const p = data.data || {};
         setProfile({
-          name: p.name || '', phone: p.phone || '', dateOfBirth: p.dateOfBirth || '', gender: p.gender || '',
+          name: p.name || '', phone: p.phone || '', dateOfBirth: p.dateOfBirth?.slice(0, 10) || '', gender: p.gender || '',
           address: p.address || '', city: p.city || '', state: p.state || '', country: p.country || '',
           collegeName: p.collegeName || '', degree: p.degree || '', branch: p.branch || '',
-          semester: p.semester || '', passingYear: p.passingYear || '', cgpa: p.cgpa || '',
+          semester: p.semester || '', passingYear: p.passingYear || '', cgpa: p.cgpa ?? '',
           skills: p.skills || [], certifications: p.certifications || [],
           projects: p.projects || [], internships: p.internships || [], languages: p.languages || [],
           github: p.github || '', linkedin: p.linkedin || '', portfolio: p.portfolio || '', bio: p.bio || '',
@@ -58,7 +58,7 @@ export default function StudentProfile() {
     try {
       const data = await aiApi.updateStudentProfile(profile);
       if (data.data) {
-        const updated = { ...currentUser, name: data.data.name };
+        const updated = { ...currentUser, ...data.data };
         setSession(updated);
       }
       showToast('Profile saved successfully!');
@@ -167,20 +167,20 @@ export default function StudentProfile() {
               </h5>
               <div className="row g-3">
                 <div className="col-md-4">
-                  <label className="ai-form-label">Full Name *</label>
-                  <input type="text" className="ai-form-input" name="name" value={profile.name} onChange={handleChange} required />
+                  <label htmlFor="studentprofile-full-name" className="ai-form-label">Full Name *</label>
+                  <input id="studentprofile-full-name" type="text" className="ai-form-input" name="name" value={profile.name} onChange={handleChange} required />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">Mobile Number</label>
-                  <input type="text" className="ai-form-input" name="phone" value={profile.phone} onChange={handleChange} />
+                  <label htmlFor="studentprofile-mobile-number" className="ai-form-label">Mobile Number</label>
+                  <input id="studentprofile-mobile-number" type="text" className="ai-form-input" name="phone" value={profile.phone} onChange={handleChange} />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">Date of Birth</label>
-                  <input type="date" className="ai-form-input" name="dateOfBirth" value={profile.dateOfBirth} onChange={handleChange} />
+                  <label htmlFor="studentprofile-date-of-birth" className="ai-form-label">Date of Birth</label>
+                  <input id="studentprofile-date-of-birth" type="date" className="ai-form-input" name="dateOfBirth" value={profile.dateOfBirth} onChange={handleChange} />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">Gender</label>
-                  <select className="ai-form-input" name="gender" value={profile.gender} onChange={handleChange}>
+                  <label htmlFor="studentprofile-gender" className="ai-form-label">Gender</label>
+                  <select id="studentprofile-gender" className="ai-form-input" name="gender" value={profile.gender} onChange={handleChange}>
                     <option value="">Select</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -188,20 +188,20 @@ export default function StudentProfile() {
                   </select>
                 </div>
                 <div className="col-md-8">
-                  <label className="ai-form-label">Address</label>
-                  <input type="text" className="ai-form-input" name="address" value={profile.address} onChange={handleChange} />
+                  <label htmlFor="studentprofile-address" className="ai-form-label">Address</label>
+                  <input id="studentprofile-address" type="text" className="ai-form-input" name="address" value={profile.address} onChange={handleChange} />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">City</label>
-                  <input type="text" className="ai-form-input" name="city" value={profile.city} onChange={handleChange} />
+                  <label htmlFor="studentprofile-city" className="ai-form-label">City</label>
+                  <input id="studentprofile-city" type="text" className="ai-form-input" name="city" value={profile.city} onChange={handleChange} />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">State</label>
-                  <input type="text" className="ai-form-input" name="state" value={profile.state} onChange={handleChange} />
+                  <label htmlFor="studentprofile-state" className="ai-form-label">State</label>
+                  <input id="studentprofile-state" type="text" className="ai-form-input" name="state" value={profile.state} onChange={handleChange} />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">Country</label>
-                  <input type="text" className="ai-form-input" name="country" value={profile.country} onChange={handleChange} />
+                  <label htmlFor="studentprofile-country" className="ai-form-label">Country</label>
+                  <input id="studentprofile-country" type="text" className="ai-form-input" name="country" value={profile.country} onChange={handleChange} />
                 </div>
               </div>
 
@@ -210,28 +210,28 @@ export default function StudentProfile() {
               </h5>
               <div className="row g-3">
                 <div className="col-md-4">
-                  <label className="ai-form-label">College Name</label>
-                  <input type="text" className="ai-form-input" name="collegeName" value={profile.collegeName} onChange={handleChange} />
+                  <label htmlFor="studentprofile-college-name" className="ai-form-label">College Name</label>
+                  <input id="studentprofile-college-name" type="text" className="ai-form-input" name="collegeName" value={profile.collegeName} onChange={handleChange} />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">Degree</label>
-                  <input type="text" className="ai-form-input" name="degree" value={profile.degree} onChange={handleChange} placeholder="B.Tech, B.Sc, etc." />
+                  <label htmlFor="studentprofile-degree" className="ai-form-label">Degree</label>
+                  <input id="studentprofile-degree" type="text" className="ai-form-input" name="degree" value={profile.degree} onChange={handleChange} placeholder="Degree or qualification" />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">Branch / Major</label>
-                  <input type="text" className="ai-form-input" name="branch" value={profile.branch} onChange={handleChange} placeholder="Computer Science" />
+                  <label htmlFor="studentprofile-branch-major" className="ai-form-label">Branch / Major</label>
+                  <input id="studentprofile-branch-major" type="text" className="ai-form-input" name="branch" value={profile.branch} onChange={handleChange} placeholder="Major or field of study" />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">Current Semester</label>
-                  <input type="text" className="ai-form-input" name="semester" value={profile.semester} onChange={handleChange} />
+                  <label htmlFor="studentprofile-current-semester" className="ai-form-label">Current Semester</label>
+                  <input id="studentprofile-current-semester" type="text" className="ai-form-input" name="semester" value={profile.semester} onChange={handleChange} />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">Passing Year</label>
-                  <input type="text" className="ai-form-input" name="passingYear" value={profile.passingYear} onChange={handleChange} placeholder="2026" />
+                  <label htmlFor="studentprofile-passing-year" className="ai-form-label">Passing Year</label>
+                  <input id="studentprofile-passing-year" type="text" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} className="ai-form-input" name="passingYear" value={profile.passingYear} onChange={handleChange} placeholder="Four-digit year" />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">CGPA</label>
-                  <input type="number" step="0.1" className="ai-form-input" name="cgpa" value={profile.cgpa} onChange={handleChange} min="0" max="10" />
+                  <label htmlFor="studentprofile-cgpa" className="ai-form-label">CGPA</label>
+                  <input id="studentprofile-cgpa" type="number" step="0.1" className="ai-form-input" name="cgpa" value={profile.cgpa} onChange={handleChange} min="0" max="10" />
                 </div>
               </div>
 
@@ -255,11 +255,11 @@ export default function StudentProfile() {
               </h5>
               <div className="ai-skills-container mb-3">
                 {languageOptions.map((lang) => (
-                  <span key={lang} onClick={() => toggleLanguage(lang)}
+                  <button type="button" aria-pressed={profile.languages.includes(lang)} key={lang} onClick={() => toggleLanguage(lang)}
                     className={`ai-skill-tag ${profile.languages.includes(lang) ? 'matched' : ''}`}
                     style={{ cursor: 'pointer' }}>
                     {lang}{profile.languages.includes(lang) ? ' ✓' : ''}
-                  </span>
+                  </button>
                 ))}
               </div>
 
@@ -268,16 +268,16 @@ export default function StudentProfile() {
               </h5>
               <div className="row g-3">
                 <div className="col-md-4">
-                  <label className="ai-form-label">GitHub URL</label>
-                  <input type="url" className="ai-form-input" name="github" value={profile.github} onChange={handleChange} placeholder="https://github.com/username" />
+                  <label htmlFor="studentprofile-github-url" className="ai-form-label">GitHub URL</label>
+                  <input id="studentprofile-github-url" type="url" className="ai-form-input" name="github" value={profile.github} onChange={handleChange} placeholder="GitHub profile URL" />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">LinkedIn URL</label>
-                  <input type="url" className="ai-form-input" name="linkedin" value={profile.linkedin} onChange={handleChange} placeholder="https://linkedin.com/in/username" />
+                  <label htmlFor="studentprofile-linkedin-url" className="ai-form-label">LinkedIn URL</label>
+                  <input id="studentprofile-linkedin-url" type="url" className="ai-form-input" name="linkedin" value={profile.linkedin} onChange={handleChange} placeholder="LinkedIn profile URL" />
                 </div>
                 <div className="col-md-4">
-                  <label className="ai-form-label">Portfolio URL</label>
-                  <input type="url" className="ai-form-input" name="portfolio" value={profile.portfolio} onChange={handleChange} placeholder="https://yourportfolio.com" />
+                  <label htmlFor="studentprofile-portfolio-url" className="ai-form-label">Portfolio URL</label>
+                  <input id="studentprofile-portfolio-url" type="url" className="ai-form-input" name="portfolio" value={profile.portfolio} onChange={handleChange} placeholder="Portfolio URL" />
                 </div>
               </div>
 

@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import AppLayout from '../components/AppLayout';
 import PageHeading from '../components/PageHeading';
-import { demoStudent } from '../data/mockData';
 import { authApi, userApi } from '../utils/api';
 import { formatRoleLabel, getAppRole, getSession, setSession } from '../utils/userSession';
 
 export default function ProfileSettings() {
   const session = getSession();
-  const profileUser = session || demoStudent;
+  const profileUser = session;
   const [editing, setEditing] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [form, setForm] = useState({
@@ -177,7 +176,7 @@ export default function ProfileSettings() {
               <div className="settings-item-header">
                 <h6>Account Created</h6>
               </div>
-              <p><time dateTime={profileUser.createdAt}>{new Date(profileUser.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</time></p>
+              <p><time dateTime={profileUser.createdAt}>{new Date(profileUser.createdAt).toLocaleDateString('en', { dateStyle: 'medium' })}</time></p>
             </div>
           </div>
         </div>}

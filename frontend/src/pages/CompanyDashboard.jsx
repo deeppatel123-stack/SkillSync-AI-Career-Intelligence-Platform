@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { companyApi } from '../utils/api';
 import { getSession } from '../utils/userSession';
 
@@ -47,23 +48,15 @@ export default function CompanyDashboard() {
   return (
     <AppLayout role="company">
       <div className="container-fluid px-3">
-        {/* Clean Recruiter Header */}
-        <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
-          <div>
-            <h3 className="fw-bold mb-1 text-dark">
-              {currentUser.name} Recruiter Suite
-            </h3>
-            <p className="text-muted mb-0">Manage candidate pipelines, search talent, and schedule interviews</p>
-          </div>
-          <div className="d-flex gap-2 mt-3 mt-md-0">
+        <PageHeading title="Recruitment overview"
+          description={`See applications, candidate progress, and upcoming interviews for ${currentUser.organization || currentUser.name}.`}>
             <Link to="/opportunities/add" className="btn btn-primary btn-sm fw-semibold px-3">
-              <i className="bi bi-plus-circle me-1" /> Post New Job
+              <i className="bi bi-plus-circle me-1" /> Post a job
             </Link>
             <Link to="/company/candidates" className="btn btn-outline-secondary btn-sm fw-semibold px-3">
               <i className="bi bi-person-search me-1" /> Find Candidates
             </Link>
-          </div>
-        </div>
+        </PageHeading>
 
         {/* Metrics Row */}
         <div className="row g-3 mb-4">

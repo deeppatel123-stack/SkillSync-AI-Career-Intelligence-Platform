@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { aiApi } from '../utils/aiApi';
 import '../styles/ai.css';
 
@@ -50,17 +51,10 @@ export default function LearningRoadmap() {
   return (
     <AppLayout role="student">
       <div className="container-fluid px-3">
+        <PageHeading title="Learning roadmap" description="Choose a career path to see a step-by-step learning plan." />
         <div className="row">
           <div className="col-12">
             <div className="ai-card">
-              <div className="ai-card-header">
-                <i className="bi bi-signpost-2" />
-                <div>
-                  <h3>Learning Hub - Roadmap</h3>
-                  <p>Get a step-by-step learning plan for your dream career</p>
-                </div>
-              </div>
-
               <form onSubmit={handleSubmit}>
                 <div className="row g-3">
                   <div className="col-md-8">

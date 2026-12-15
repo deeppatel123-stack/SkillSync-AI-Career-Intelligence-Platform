@@ -5,6 +5,7 @@ import Home from './pages/Home';
 
 const Login = lazy(() => import('./pages/Login'));
 const Register = lazy(() => import('./pages/Register'));
+const PublicOpportunities = lazy(() => import('./pages/PublicOpportunities'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 const StudentDashboard = lazy(() => import('./pages/StudentDashboard'));
 const CollegeDashboard = lazy(() => import('./pages/CollegeDashboard'));
@@ -29,17 +30,22 @@ const InterviewsPage = lazy(() => import('./pages/InterviewsPage'));
 const SavedOpportunities = lazy(() => import('./pages/SavedOpportunities'));
 
 export default function App() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    if (!window.location.hash) window.scrollTo(0, 0);
-  }, [pathname]);
+    if (!hash) {
+      window.scrollTo(0, 0);
+      return;
+    }
+    document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [pathname, hash]);
 
   return (
     <Suspense fallback={<p className="container py-5" role="status">Loading…</p>}>
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<Home />} />
+        <Route path="/explore" element={<PublicOpportunities />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/admin/login" element={<AdminLogin />} />

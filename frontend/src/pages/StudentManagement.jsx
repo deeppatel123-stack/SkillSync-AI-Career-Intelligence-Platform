@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { collegeApi } from '../utils/api';
 
 export default function StudentManagement() {
@@ -37,12 +38,7 @@ export default function StudentManagement() {
   return (
     <AppLayout role="college">
       <div className="container-fluid px-3">
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div>
-            <h3 className="fw-bold mb-1"><i className="bi bi-people-fill text-primary me-2" />Student Directory & Placement Management</h3>
-            <p className="text-muted mb-0">View student profiles, academic performance, and placement status</p>
-          </div>
-        </div>
+        <PageHeading title="Student directory" description="See the students linked to your college and check their placement status." />
 
         {error && <p role="alert" className="alert alert-danger">{error}</p>}
         {/* Filter Controls */}

@@ -12,6 +12,7 @@ import './styles/opportunities.css';
 import './styles/applications.css';
 import './styles/profile.css';
 import './styles/ai.css';
+import './styles/workspace.css';
 import { ThemeProvider } from './contexts/ThemeContext';
 import App from './App.jsx';
 

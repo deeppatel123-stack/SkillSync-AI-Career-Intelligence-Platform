@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { opportunityApi } from '../utils/api';
 import { getSession, getDashboardPath } from '../utils/userSession';
 
@@ -72,11 +73,9 @@ export default function AddOpportunity() {
 
   return (
     <AppLayout role={role}>
-      <div className="form-container mt-4">
-        <div className="post-header">
-          <i className={`bi ${isEdit ? 'bi-pencil' : 'bi-plus-circle'}`} />
-          <span>{isEdit ? 'Edit Opportunity' : 'Post New Opportunity'}</span>
-        </div>
+      <div className="form-container">
+        <PageHeading title={isEdit ? 'Edit opportunity' : 'Post an opportunity'}
+          description={isEdit ? 'Update the role, eligibility requirements, or application deadline.' : 'Describe the opportunity and explain what applicants need to know.'} />
         <div className="form-card">
           {error && <div className="alert alert-danger">{error}</div>}
           <form onSubmit={handleSubmit}>
@@ -84,7 +83,7 @@ export default function AddOpportunity() {
               <label htmlFor="title">
                 Title <span className="required">*</span>
               </label>
-              <input type="text" id="title" name="title" value={form.title} onChange={handleChange} placeholder="e.g., Summer Internship Program 2024" required />
+              <input type="text" id="title" name="title" value={form.title} onChange={handleChange} placeholder="e.g. Frontend Engineering Internship" required />
             </div>
 
             <div className="form-group">
@@ -134,7 +133,7 @@ export default function AddOpportunity() {
               <button type="submit" className="btn-primary-custom" disabled={loading || fetching}>
                 <i className="bi bi-check-circle" /> {loading ? (isEdit ? 'Updating...' : 'Posting...') : (isEdit ? 'Update Opportunity' : 'Post Opportunity')}
               </button>
-              <button type="button" className="btn btn-outline-secondary" onClick={() => navigate(-1)}>
+              <button type="button" className="btn btn-outline-secondary" onClick={() => navigate('/opportunities')}>
                 <i className="bi bi-x-circle" /> Cancel
               </button>
             </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { collegeApi } from '../utils/api';
 import { getSession } from '../utils/userSession';
 
@@ -91,17 +92,13 @@ export default function CampusDrives() {
   return (
     <AppLayout role={role}>
       <div className="container-fluid px-3">
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div>
-            <h3 className="fw-bold mb-1"><i className="bi bi-building-gear text-primary me-2" />Campus Recruitment Drives</h3>
-            <p className="text-muted mb-0">Placement drives, company visits, and internship drives</p>
-          </div>
+        <PageHeading title="Campus drives" description={isCollege ? 'Publish drives and track student registrations.' : 'Find campus recruiting drives, check eligibility, and register.'}>
           {isCollege && (
             <button className="btn btn-primary fw-semibold" onClick={() => setShowModal(true)}>
               <i className="bi bi-plus-lg me-1" /> Post Campus Drive
             </button>
           )}
-        </div>
+        </PageHeading>
 
         {msg && <div className="alert alert-success alert-dismissible fade show">{msg}</div>}
         {error && <div className="alert alert-danger alert-dismissible fade show">{error}</div>}

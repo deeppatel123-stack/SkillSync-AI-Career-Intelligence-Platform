@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import AuthNavbar from '../components/AuthNavbar';
 import AuthSidePanel from '../components/AuthSidePanel';
 import { authApi } from '../utils/api';
@@ -7,6 +7,7 @@ import { getDashboardPath, setSession } from '../utils/userSession';
 
 export default function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const requestedRole = searchParams.get('role');
   const initialRole = ['student', 'college', 'company'].includes(requestedRole) ? requestedRole : '';
@@ -40,7 +41,12 @@ export default function Register() {
         role,
       });
       setSession(data.user);
-      navigate(getDashboardPath(role));
+      const from = location.state?.from;
+      if (role === 'student' && from?.pathname === '/opportunities') {
+        navigate({ pathname: from.pathname, search: from.search }, { replace: true });
+      } else {
+        navigate(getDashboardPath(role), { replace: true });
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -50,34 +56,32 @@ export default function Register() {
 
   return (
     <>
-      <AuthNavbar actionLabel="Login" actionTo="/login" actionIcon="bi-box-arrow-in-right" />
+      <AuthNavbar actionLabel="Sign in" actionTo="/login" actionState={location.state} />
 
-      <div className="auth-wrapper">
+      <main className="auth-wrapper">
         <div className="container">
           <div className="row justify-content-center">
             <div className="col-lg-11">
               <div className="auth-container">
                 <div className="row g-0">
                   <AuthSidePanel
-                    title="Create Your Account"
-                    description="Join SkillSync to explore internships, jobs, hackathons and events curated just for you."
+                    title="Set up your workspace."
+                    description="Choose the account that matches how you’ll use SkillSync."
                     features={[
-                      { icon: 'bi-check-circle-fill', text: 'One profile, all opportunities' },
-                      { icon: 'bi-check-circle-fill', text: 'Connect with colleges & companies' },
-                      { icon: 'bi-check-circle-fill', text: 'Track your progress easily' },
+                      { icon: 'bi-mortarboard', text: 'Find and apply for roles as a student' },
+                      { icon: 'bi-buildings', text: 'Organize campus hiring as a college' },
+                      { icon: 'bi-briefcase', text: 'Post roles and review applications as a company' },
                     ]}
                   />
 
                   <div className="col-md-7">
                     <div className="auth-card">
                       <div className="auth-header">
-                        <h3>
-                          <i className="bi bi-person-plus-fill" /> Create Account
-                        </h3>
-                        <p className="text-muted">Fill in your details to get started</p>
+                        <h1>Create your account</h1>
+                        <p className="text-muted">Enter your details and choose an account type.</p>
                       </div>
 
-                      {error && <div className="alert alert-danger">{error}</div>}
+                      {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
                       <form onSubmit={handleSubmit}>
                         <div className="row g-3">
@@ -86,7 +90,7 @@ export default function Register() {
                               <label htmlFor="name">
                                 <i className="bi bi-person-fill" /> Full Name
                               </label>
-                              <input id="name" name="name" className="form-control" placeholder="Enter your full name" required />
+                              <input id="name" name="name" autoComplete="name" className="form-control" placeholder="Enter your full name" required />
                             </div>
                           </div>
                           <div className="col-md-6">
@@ -96,6 +100,7 @@ export default function Register() {
                               </label>
                               <input
                                 id="email"
+                                autoComplete="email"
                                 name="email"
                                 type="email"
                                 className="form-control"
@@ -191,7 +196,7 @@ export default function Register() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 }

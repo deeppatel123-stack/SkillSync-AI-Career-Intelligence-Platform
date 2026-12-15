@@ -56,6 +56,8 @@ export default function NotificationBell() {
         className="btn btn-outline-secondary position-relative"
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Notifications"
+        aria-expanded={open}
+        aria-controls={open ? 'workspace-notifications' : undefined}
       >
         <i className="bi bi-bell" />
         {unread > 0 && (
@@ -65,7 +67,7 @@ export default function NotificationBell() {
         )}
       </button>
       {open && (
-        <div className="notification-dropdown">
+        <div className="notification-dropdown" id="workspace-notifications">
           <div className="notification-header">
             <strong>Notifications</strong>
             <button type="button" className="btn btn-sm btn-link p-0 text-nowrap text-decoration-none" onClick={handleMarkAll}>

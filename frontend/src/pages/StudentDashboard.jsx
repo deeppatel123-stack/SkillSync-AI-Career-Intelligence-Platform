@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { demoStudent } from '../data/mockData';
 import { opportunityApi, interviewApi, userApi } from '../utils/api';
 import { getSession } from '../utils/userSession';
@@ -90,23 +91,15 @@ export default function StudentDashboard() {
   return (
     <AppLayout role="student">
       <div className="container-fluid px-3">
-        {/* Clean Page Header */}
-        <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
-          <div>
-            <h3 className="fw-bold mb-1 text-dark">
-              Welcome back, {currentUser.name}
-            </h3>
-            <p className="text-muted mb-0">Career Management Hub & Opportunity Intelligence</p>
-          </div>
-          <div className="d-flex gap-2 mt-3 mt-md-0">
+        <PageHeading title={`Welcome back, ${currentUser.name.split(' ')[0]}`}
+          description="Find your next opportunity, check your applications, and keep your profile ready.">
             <Link to="/opportunities" className="btn btn-primary btn-sm fw-semibold px-3">
               <i className="bi bi-search me-1" /> Browse Opportunities
             </Link>
             <Link to="/resume" className="btn btn-outline-secondary btn-sm fw-semibold px-3">
               <i className="bi bi-file-earmark-arrow-down me-1" /> Resume Builder
             </Link>
-          </div>
-        </div>
+        </PageHeading>
 
         {/* Readiness & Profile Completion Row */}
         <div className="row g-4 mb-4">
@@ -255,7 +248,7 @@ export default function StudentDashboard() {
               <div className="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3">
                 <h5 className="mb-0 fw-bold">
                   <i className="bi bi-stars text-primary me-2" />
-                  Recommended Opportunities For You
+                  Opportunities to explore
                 </h5>
                 <Link to="/opportunities" className="btn btn-sm btn-outline-primary fw-semibold">Browse All</Link>
               </div>
@@ -273,19 +266,15 @@ export default function StudentDashboard() {
                             <span className="small text-muted d-block mb-2"><i className="bi bi-building me-1" />{opp.organizerName || 'Company'}</span>
 
                             {/* Why this matches tag */}
-                            <div className="bg-body p-2 rounded border mb-2">
-                              <span className="small fw-semibold text-success d-block mb-1"><i className="bi bi-check-circle-fill me-1" />Why this matches you:</span>
-                              {opp.matchReasons && opp.matchReasons.length > 0 ? (
-                                opp.matchReasons.map(r => <span key={r} className="badge bg-success-subtle text-success me-1">✓ {r}</span>)
-                              ) : (
-                                <span className="badge bg-secondary-subtle text-secondary">Matching active career domain</span>
-                              )}
-                            </div>
+                            {opp.matchReasons.length > 0 && <div className="workspace-match p-2 rounded border mb-2">
+                              <span className="small fw-semibold d-block mb-1">Skills and education in common</span>
+                              {opp.matchReasons.map((reason) => <span key={reason} className="badge me-1">{reason}</span>)}
+                            </div>}
                           </div>
 
                           <div className="d-flex justify-content-between align-items-center pt-2">
                             <span className="small text-muted"><i className="bi bi-calendar-event me-1" />Deadline: {opp.deadline}</span>
-                            <Link to="/opportunities" className="btn btn-sm btn-primary fw-medium">View & Apply</Link>
+                            <Link to={`/opportunities?opening=${encodeURIComponent(opp.id)}`} className="btn btn-sm btn-primary fw-medium">View opportunity</Link>
                           </div>
                         </div>
                       </div>

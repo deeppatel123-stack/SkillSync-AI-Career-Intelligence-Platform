@@ -1,72 +1,102 @@
-import { useState, useEffect } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import ThemeToggle from './ThemeToggle';
 import NotificationBell from './NotificationBell';
-import { getSession } from '../utils/userSession';
+import WorkspaceSearch from './WorkspaceSearch';
+import { authApi } from '../utils/api';
+import { clearSession, getSession } from '../utils/userSession';
+import { getWorkspace, isWorkspacePage } from '../utils/workspaceNavigation';
 
-export default function AppLayout({
-  children,
-  role,
-  adminSection,
-  onAdminSectionChange,
-  onLogout,
-}) {
-  const [sidebarActive, setSidebarActive] = useState(false);
+export default function AppLayout({ children, role, adminSection, onAdminSectionChange, onLogout }) {
+  const drawer = useRef(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [signOutError, setSignOutError] = useState('');
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
   const session = getSession();
-  
-  // Resolve actual role from session if role prop is missing or ambiguous ('organizer')
-  let resolvedRole = role;
-  if (!resolvedRole || resolvedRole === 'organizer') {
-    resolvedRole = session?.role || 'student';
-  }
-
-  const toggleSidebar = () => setSidebarActive((prev) => !prev);
-  const closeSidebar = () => setSidebarActive(false);
-
+  const resolvedRole = !role || role === 'organizer' ? session?.role : role;
+  const workspace = getWorkspace(resolvedRole);
+  const currentPage = workspace.groups.flatMap((group) => group.items)
+    .find((item) => isWorkspacePage(item, pathname, adminSection));
+  const name = session?.name || workspace.label;
+  const initials = name.split(/\s+/).slice(0, 2).map((word) => word[0]).join('');
   useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth > 991) closeSidebar();
+    const desktop = window.matchMedia('(min-width: 992px)');
+    const closeOnDesktop = () => {
+      if (desktop.matches && drawer.current?.open) drawer.current.close();
     };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    desktop.addEventListener('change', closeOnDesktop);
+    return () => desktop.removeEventListener('change', closeOnDesktop);
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = sidebarActive ? 'hidden' : 'auto';
-    return () => {
-      document.body.style.overflow = 'auto';
-    };
-  }, [sidebarActive]);
+  async function logout() {
+    try {
+      await authApi.logout();
+      clearSession();
+      if (onLogout) onLogout();
+      else navigate('/login', { replace: true });
+    } catch {
+      setSignOutError('Could not sign out. Please try again.');
+    }
+  }
+
+  const sidebarProps = { workspace, pathname, adminSection, onAdminSectionChange };
 
   return (
-    <>
-      <button type="button" className="menu-toggle" onClick={toggleSidebar} aria-label="Toggle menu">
-        <i className="bi bi-list" />
-      </button>
-      <div
-        className={`sidebar-overlay ${sidebarActive ? 'active' : ''}`}
-        id="sidebarOverlay"
-        onClick={closeSidebar}
-        role="presentation"
-      />
-
-      <div className="app-layout">
-        <Sidebar
-          role={resolvedRole}
-          active={sidebarActive}
-          adminSection={adminSection}
-          onAdminSectionChange={onAdminSectionChange}
-          onLogout={onLogout}
-        />
-        <main className="main-content">
-          <div className="d-flex justify-content-end align-items-center mb-3 gap-2" style={{ minHeight: 44 }}>
-            <NotificationBell />
-            <ThemeToggle />
+    <div className="workspace">
+      <a className="site-skip" href="#workspace-main">Skip to content</a>
+      <aside className="workspace-sidebar">
+        <Sidebar {...sidebarProps} />
+      </aside>
+      <dialog id="workspace-drawer" className="workspace-drawer" ref={drawer} aria-label="Workspace menu" onClose={() => setDrawerOpen(false)}>
+        <button type="button" className="workspace-icon-button workspace-drawer-close" aria-label="Close workspace menu"
+          onClick={() => drawer.current.close()}><i className="bi bi-x-lg" aria-hidden="true" /></button>
+        <Sidebar {...sidebarProps} onNavigate={() => drawer.current.close()} />
+      </dialog>
+      <div className="workspace-stage">
+        <header className="workspace-topbar">
+          <div className="workspace-location">
+            <button type="button" className="workspace-icon-button workspace-menu-button" aria-label="Open workspace menu"
+              aria-controls="workspace-drawer" aria-expanded={drawerOpen} onClick={() => {
+                drawer.current.showModal();
+                setDrawerOpen(true);
+              }}><i className="bi bi-list" aria-hidden="true" /></button>
+            <Link to={workspace.home}>{workspace.label}</Link>
+            <i className="bi bi-chevron-right" aria-hidden="true" />
+            <span>{currentPage?.label || 'Workspace'}</span>
           </div>
-          {children}
-        </main>
+          <div className="workspace-tools">
+            <WorkspaceSearch groups={workspace.groups} onSectionChange={onAdminSectionChange} />
+            <ThemeToggle />
+            <NotificationBell />
+            <details className="workspace-account">
+              <summary aria-label={`Account menu for ${name}`}>
+                <span className="workspace-avatar" aria-hidden="true">{initials}</span>
+                <span className="workspace-account-name">{name}</span>
+                <i className="bi bi-chevron-down" aria-hidden="true" />
+              </summary>
+              <div className="workspace-account-panel">
+                <strong>{name}</strong>
+                {session?.email && <small>{session.email}</small>}
+                {resolvedRole === 'superadmin' || resolvedRole === 'admin' ? (
+                  <button type="button" onClick={(event) => {
+                    event.currentTarget.closest('details').open = false;
+                    onAdminSectionChange?.('profile');
+                  }}><i className="bi bi-person" aria-hidden="true" /> Admin profile</button>
+                ) : (
+                  <Link to={resolvedRole === 'student' ? '/student/profile' : '/profile'} onClick={(event) => {
+                    event.currentTarget.closest('details').open = false;
+                  }}><i className="bi bi-person" aria-hidden="true" /> My profile</Link>
+                )}
+                <button type="button" onClick={logout}><i className="bi bi-box-arrow-right" aria-hidden="true" /> Sign out</button>
+                {signOutError && <small role="alert">{signOutError}</small>}
+              </div>
+            </details>
+          </div>
+        </header>
+        <main id="workspace-main" className="workspace-main" tabIndex={-1}>{children}</main>
       </div>
-    </>
+    </div>
   );
 }
-

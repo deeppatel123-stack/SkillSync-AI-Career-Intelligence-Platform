@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { aiApi } from '../utils/aiApi';
 import '../styles/ai.css';
 
@@ -142,17 +143,10 @@ export default function ProfileAnalysis() {
   return (
     <AppLayout role="student">
       <div className="container-fluid px-3">
+        <PageHeading title="Profile analysis" description="Review the skills, projects, and experience recorded on your profile." />
         <div className="row">
           <div className="col-12">
             <div className="ai-card">
-              <div className="ai-card-header">
-                <i className="bi bi-file-earmark-text" />
-                <div>
-                  <h3>Profile Analysis</h3>
-                  <p>Get an AI-powered analysis of your professional profile based on your skills, projects, internships, certifications, and overall profile.</p>
-                </div>
-              </div>
-
               {profileLoading ? (
                 <div className="ai-loading">
                   <i className="bi bi-arrow-repeat" /> Loading your profile...

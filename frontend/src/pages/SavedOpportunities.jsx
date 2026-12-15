@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { userApi } from '../utils/api';
 
 export default function SavedOpportunities() {
@@ -33,15 +34,11 @@ export default function SavedOpportunities() {
     <AppLayout role="student">
       <div className="container-fluid px-3">
         {error && <p role="alert" className="alert alert-danger">{error}</p>}
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div>
-            <h3 className="fw-bold mb-1"><i className="bi bi-bookmark-star-fill text-warning me-2" />Saved Opportunities</h3>
-            <p className="text-muted mb-0">Bookmarked jobs, internships, and hackathons</p>
-          </div>
+        <PageHeading title="Saved opportunities" description="Revisit the listings you bookmarked and check their deadlines.">
           <Link to="/opportunities" className="btn btn-primary btn-sm">
-            <i className="bi bi-search me-1" /> Browse All Opportunities
+            <i className="bi bi-search me-1" /> Browse opportunities
           </Link>
-        </div>
+        </PageHeading>
 
         {loading ? (
           <div className="text-center py-5"><div className="spinner-border text-primary" /></div>
@@ -56,8 +53,8 @@ export default function SavedOpportunities() {
                       <h4 className="fw-bold text-dark mt-2 mb-1">{o.title}</h4>
                       <h6 className="text-muted mb-0"><i className="bi bi-building me-1" />{o.organizerName || 'Organization'}</h6>
                     </div>
-                    <button className="btn btn-sm btn-outline-warning" onClick={() => handleUnsave(o.id)} title="Remove bookmark">
-                      <i className="bi bi-bookmark-fill" />
+                    <button className="btn btn-sm btn-outline-primary" onClick={() => handleUnsave(o.id)} aria-label={`Remove ${o.title} from saved opportunities`}>
+                      <i className="bi bi-bookmark-fill" aria-hidden="true" />
                     </button>
                   </div>
 
@@ -71,9 +68,9 @@ export default function SavedOpportunities() {
                   </div>
 
                   <div className="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
-                    <span className="badge bg-success text-uppercase">{o.status}</span>
-                    <Link to={`/opportunities`} className="btn btn-sm btn-primary">
-                      Apply Now <i className="bi bi-arrow-right ms-1" />
+                    <span className="workspace-opportunity-tag">{o.status === 'closed' || new Date(o.deadline) < new Date() ? 'Closed' : 'Open'}</span>
+                    <Link to={`/opportunities?opening=${encodeURIComponent(o.id)}`} className="btn btn-sm btn-primary">
+                      View opportunity <i className="bi bi-arrow-right ms-1" aria-hidden="true" />
                     </Link>
                   </div>
                 </div>

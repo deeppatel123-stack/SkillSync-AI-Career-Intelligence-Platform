@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import SkillSelector from '../components/SkillSelector';
 import { aiApi } from '../utils/aiApi';
 import { getSession } from '../utils/userSession';
@@ -52,17 +53,10 @@ export default function SkillGapAnalysis() {
   return (
     <AppLayout role="student">
       <div className="container-fluid px-3">
+        <PageHeading title="Skill gap analysis" description="Compare the skills on your profile with the skills for a target role." />
         <div className="row">
           <div className="col-12">
             <div className="ai-card">
-              <div className="ai-card-header">
-                <i className="bi bi-exclamation-triangle" />
-                <div>
-                  <h3>Skill Gap Analysis</h3>
-                  <p>Compare your current skills against what is required for your target career role</p>
-                </div>
-              </div>
-
               <form onSubmit={handleSubmit}>
                 <div className="row g-4">
                   <div className="col-md-6">

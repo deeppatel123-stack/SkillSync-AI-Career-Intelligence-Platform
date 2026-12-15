@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { collegeApi } from '../utils/api';
 import { getSession } from '../utils/userSession';
 
@@ -34,24 +35,15 @@ export default function CollegeDashboard() {
   return (
     <AppLayout role="college">
       <div className="container-fluid px-3">
-        {/* Welcome Header */}
-        {/* Clean Placement Cell Header */}
-        <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 pb-3 border-bottom">
-          <div>
-            <h3 className="fw-bold mb-1 text-dark">
-              {currentUser.organization || currentUser.name} Placement Cell
-            </h3>
-            <p className="text-muted mb-0">Academic Student Opportunity & Campus Recruitment Portal</p>
-          </div>
-          <div className="d-flex gap-2 mt-3 mt-md-0">
+        <PageHeading title="Placement overview"
+          description={`Track student placements, events, and upcoming drives for ${currentUser.organization || currentUser.name}.`}>
             <Link to="/college/drives" className="btn btn-primary btn-sm fw-semibold px-3">
-              <i className="bi bi-plus-lg me-1" /> New Campus Drive
+              <i className="bi bi-calendar3 me-1" /> Manage campus drives
             </Link>
             <Link to="/opportunities/add" className="btn btn-outline-secondary btn-sm fw-semibold px-3">
               <i className="bi bi-megaphone me-1" /> Post Opportunity
             </Link>
-          </div>
-        </div>
+        </PageHeading>
 
         {/* KPI Cards */}
         <div className="row g-3 mb-4">

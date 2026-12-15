@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { demoAdmin } from '../data/mockData';
 import { applicationApi, opportunityApi, userApi } from '../utils/api';
 import { aiApi } from '../utils/aiApi';
@@ -949,24 +950,10 @@ export default function AdminDashboard() {
       onLogout={() => navigate('/admin/login')}
     >
       <div className="container-fluid px-3">
-        {section === 'dashboard' && (
-          <>
-            <div className="row">
-              <div className="col-12">
-                <div className="welcome-box">
-                  <div className="welcome-content">
-                    <h2>Welcome back, {adminUser.name} 👋</h2>
-                    <p className="text-muted">Manage the entire SkillSync platform and oversee all users</p>
-                  </div>
-                  <div className="welcome-icon">
-                    <i className="bi bi-shield-lock" />
-                  </div>
-                </div>
-              </div>
-            </div>
-            {renderDashboard()}
-          </>
-        )}
+        {section === 'dashboard' && <>
+          <PageHeading title="Platform overview" description="Monitor activity, review listings, and manage users and organizations." />
+          {renderDashboard()}
+        </>}
         {section === 'opportunities' && renderOpportunities()}
         {section === 'applications' && renderApplications()}
         {section === 'users' && renderUsers()}

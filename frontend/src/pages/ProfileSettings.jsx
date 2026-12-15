@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { demoStudent } from '../data/mockData';
 import { authApi, userApi } from '../utils/api';
 import { formatRoleLabel, getAppRole, getSession, setSession } from '../utils/userSession';
@@ -8,6 +9,7 @@ export default function ProfileSettings() {
   const session = getSession();
   const profileUser = session || demoStudent;
   const [editing, setEditing] = useState(false);
+  const [feedback, setFeedback] = useState(null);
   const [form, setForm] = useState({
     name: profileUser.name,
     email: profileUser.email,
@@ -36,7 +38,7 @@ export default function ProfileSettings() {
         });
         setSession(u);
       })
-      .catch(() => {});
+      .catch((error) => setFeedback({ error: true, message: error.message }));
   }, []);
 
   const handleChange = (e) => {
@@ -45,15 +47,8 @@ export default function ProfileSettings() {
 
   return (
     <AppLayout role={getAppRole(profileUser.role || 'student')}>
-      <div className="page-header">
-        <div className="header-title-area">
-          <i className="bi bi-person-circle" />
-          <div>
-            <h2 className="page-title">Profile & Settings</h2>
-            <p className="page-subtitle">Manage your profile information and account settings</p>
-          </div>
-        </div>
-      </div>
+      <PageHeading title="Profile and settings" description="Update your account details and the information that appears on your profile." />
+      {feedback && <p role={feedback.error ? 'alert' : 'status'} className={`alert ${feedback.error ? 'alert-danger' : 'alert-success'}`}>{feedback.message}</p>}
 
       <div className="profile-container">
         <div className="profile-card-main">
@@ -63,7 +58,7 @@ export default function ProfileSettings() {
               <span>Profile Information</span>
             </div>
             {!editing && (
-              <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => setEditing(true)}>
+                <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => { setFeedback(null); setEditing(true); }}>
                 <i className="bi bi-pencil-square" /> Edit Profile
               </button>
             )}
@@ -155,8 +150,9 @@ export default function ProfileSettings() {
                       });
                       setSession(data.user);
                       setEditing(false);
+                      setFeedback({ error: false, message: 'Profile updated.' });
                     } catch (err) {
-                      alert(err.message);
+                      setFeedback({ error: true, message: err.message });
                     }
                   }}
                 >
@@ -170,10 +166,10 @@ export default function ProfileSettings() {
           </div>
         </div>
 
-        <div className="account-actions-card">
+        {profileUser.createdAt && <div className="account-actions-card">
           <div className="settings-header">
             <i className="bi bi-gear" />
-            <span>Account Actions</span>
+            <span>Account details</span>
           </div>
 
           <div className="settings-list">
@@ -181,20 +177,10 @@ export default function ProfileSettings() {
               <div className="settings-item-header">
                 <h6>Account Created</h6>
               </div>
-              <p id="createdAt">Jan 22, 2026</p>
-            </div>
-
-            <div className="settings-item">
-              <div className="settings-item-header">
-                <h6>Delete Account</h6>
-                <button type="button" className="btn-icon-outline danger" aria-label="Delete account">
-                  <i className="bi bi-trash" />
-                </button>
-              </div>
-              <p>Permanently delete your account</p>
+              <p><time dateTime={profileUser.createdAt}>{new Date(profileUser.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}</time></p>
             </div>
           </div>
-        </div>
+        </div>}
       </div>
     </AppLayout>
   );

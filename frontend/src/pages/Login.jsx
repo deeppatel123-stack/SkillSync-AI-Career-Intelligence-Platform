@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthNavbar from '../components/AuthNavbar';
 import AuthSidePanel from '../components/AuthSidePanel';
 import { authApi } from '../utils/api';
@@ -7,6 +7,9 @@ import { getDashboardPath, setSession } from '../utils/userSession';
 
 export default function Login() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const from = location.state?.from;
+  const registration = from?.pathname === '/opportunities' ? '/register?role=student' : '/register';
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -20,7 +23,11 @@ export default function Login() {
       const password = e.target.loginPassword.value;
       const data = await authApi.login({ email, password });
       setSession(data.user);
-      navigate(getDashboardPath(data.user.role));
+      if (data.user.role === 'student' && from?.pathname === '/opportunities') {
+        navigate({ pathname: from.pathname, search: from.search }, { replace: true });
+      } else {
+        navigate(getDashboardPath(data.user.role), { replace: true });
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -30,17 +37,17 @@ export default function Login() {
 
   return (
     <>
-      <AuthNavbar actionLabel="Create Account" actionTo="/register" actionIcon="bi-person-plus-fill" />
+      <AuthNavbar actionLabel="Create account" actionTo={registration} actionState={location.state} />
 
-      <div className="auth-wrapper">
+      <main className="auth-wrapper">
         <div className="container">
           <div className="row justify-content-center">
             <div className="col-lg-10">
               <div className="auth-container">
                 <div className="row g-0">
                   <AuthSidePanel
-                    title="Welcome Back!"
-                    description="Login to access your personalized dashboard and explore thousands of opportunities waiting for you."
+                    title="Pick up where you left off."
+                    description="Your opportunities, applications, and career tools are all in your workspace."
                     features={[
                       { icon: 'bi-check-circle-fill', text: 'Track your applications' },
                       { icon: 'bi-check-circle-fill', text: 'Discover new opportunities' },
@@ -51,13 +58,11 @@ export default function Login() {
                   <div className="col-md-7">
                     <div className="auth-card">
                       <div className="auth-header">
-                        <h3>
-                          <i className="bi bi-box-arrow-in-right" /> Sign In
-                        </h3>
-                        <p className="text-muted">Enter your credentials to continue</p>
+                        <h1>Sign in to SkillSync</h1>
+                        <p className="text-muted">Use the email address associated with your account.</p>
                       </div>
 
-                      {error && <div className="alert alert-danger">{error}</div>}
+                      {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
                       <form onSubmit={handleSubmit}>
                         <div className="input-group-custom">
@@ -67,6 +72,7 @@ export default function Login() {
                           <input
                             id="loginEmail"
                             type="email"
+                            autoComplete="username"
                             className="form-control"
                             placeholder="your.email@example.com"
                             required
@@ -81,6 +87,7 @@ export default function Login() {
                             <input
                               id="loginPassword"
                               type={showPassword ? 'text' : 'password'}
+                              autoComplete="current-password"
                               className="form-control"
                               placeholder="Enter your password"
                               required
@@ -97,13 +104,13 @@ export default function Login() {
                         </div>
 
                         <button type="submit" className="btn btn-primary w-100 btn-auth" disabled={loading}>
-                          <i className="bi bi-box-arrow-in-right" /> {loading ? 'Logging in...' : 'Login to Account'}
+                          {loading ? 'Signing in…' : 'Sign in'} <i className="bi bi-arrow-right ms-1" aria-hidden="true" />
                         </button>
                       </form>
 
                       <div className="auth-footer">
                         <p>
-                          Don&apos;t have an account? <Link to="/register">Create one now</Link>
+                          Don&apos;t have an account? <Link to={registration} state={location.state}>Create one</Link>
                         </p>
                       </div>
                     </div>
@@ -113,7 +120,7 @@ export default function Login() {
             </div>
           </div>
         </div>
-      </div>
+      </main>
     </>
   );
 }

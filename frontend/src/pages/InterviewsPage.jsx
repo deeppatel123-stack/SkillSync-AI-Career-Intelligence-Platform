@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { interviewApi } from '../utils/api';
 import { getSession } from '../utils/userSession';
 
@@ -41,12 +42,7 @@ export default function InterviewsPage() {
     <AppLayout role={role}>
       <div className="container-fluid px-3">
         {error && <p role="alert" className="alert alert-danger">{error}</p>}
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div>
-            <h3 className="fw-bold mb-1"><i className="bi bi-calendar-check text-primary me-2" />Scheduled Interviews & Agenda</h3>
-            <p className="text-muted mb-0">Upcoming technical, HR, and screening interviews</p>
-          </div>
-        </div>
+        <PageHeading title="Interviews" description="Review dates, meeting links, and updates for your interviews." />
 
         {msg && <div className="alert alert-success alert-dismissible fade show">{msg}</div>}
 

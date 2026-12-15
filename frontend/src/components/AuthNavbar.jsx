@@ -1,20 +1,17 @@
 import { Link } from 'react-router-dom';
+import Brand from './Brand';
 import ThemeToggle from './ThemeToggle';
 
-export default function AuthNavbar({ actionLabel, actionTo, actionIcon = 'bi-person-plus-fill' }) {
+export default function AuthNavbar({ actionLabel, actionTo, actionState }) {
   return (
-    <nav className="navbar navbar-light main-navbar">
-      <div className="container">
-        <Link className="navbar-brand fw-bold" to="/">
-          <i className="bi bi-bezier2" /> <span>SkillSync</span>
-        </Link>
-        <div className="d-flex align-items-center gap-2">
+    <header className="site-auth-header">
+      <nav className="site-auth-nav" aria-label="Account navigation">
+        <Brand />
+        <div className="site-auth-nav-actions">
           <ThemeToggle />
-          <Link to={actionTo} className="nav-link-btn">
-            <i className={`bi ${actionIcon}`} /> {actionLabel}
-          </Link>
+          <Link to={actionTo} state={actionState}>{actionLabel}</Link>
         </div>
-      </div>
-    </nav>
+      </nav>
+    </header>
   );
 }

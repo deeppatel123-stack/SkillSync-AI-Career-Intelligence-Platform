@@ -57,14 +57,14 @@ export default function TodoList() {
       <div className="ai-card-header">
         <i className="bi bi-check2-square" />
         <div>
-          <h3>To-Do List</h3>
-          <p>Manage your tasks</p>
+          <h3>Task list</h3>
         </div>
       </div>
 
       <form onSubmit={addTask} style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
         <input
           className="ai-form-input"
+          aria-label="New task"
           placeholder="Add a new task..."
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -79,6 +79,8 @@ export default function TodoList() {
         {filters.map((f) => (
           <button
             key={f.value}
+            type="button"
+            aria-pressed={filter === f.value}
             onClick={() => setFilter(f.value)}
             className={filter === f.value ? 'ai-btn-primary' : 'ai-btn-secondary'}
             style={{ padding: '6px 16px', fontSize: 13 }}

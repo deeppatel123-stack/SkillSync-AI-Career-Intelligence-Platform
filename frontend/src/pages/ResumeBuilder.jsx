@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { aiApi } from '../utils/aiApi';
 import { getSession } from '../utils/userSession';
 import '../styles/resume.css';
@@ -43,15 +44,12 @@ export default function ResumeBuilder() {
   return (
     <AppLayout role="student">
       <div className="container-fluid px-3" style={{ maxWidth: 900, margin: '0 auto' }}>
-        <div className="page-header">
-          <div>
-            <h2 className="page-title">Resume Builder</h2>
-            <p className="page-subtitle">Your resume is generated from your profile. Click Print to save as PDF.</p>
-          </div>
+        <PageHeading title="Résumé builder" description="Review the résumé generated from your profile, then print it or save it as a PDF.">
+          <Link to="/student/profile" className="btn btn-outline-primary">Edit profile</Link>
           <button type="button" className="btn btn-primary" onClick={() => window.print()}>
             <i className="bi bi-printer me-1" /> Print / Save PDF
           </button>
-        </div>
+        </PageHeading>
 
         <div className="resume-sheet">
           <header className="resume-header">

@@ -30,7 +30,7 @@ export default function AdminLogin() {
 
   return (
     <>
-      <AuthNavbar actionLabel="Member sign in" actionTo="/login" actionIcon="bi-box-arrow-in-right" />
+      <AuthNavbar actionLabel="Member sign in" actionTo="/login" />
 
       <div className="auth-wrapper">
         <div className="container">
@@ -51,13 +51,11 @@ export default function AdminLogin() {
                   <div className="col-md-7">
                     <div className="auth-card">
                       <div className="auth-header">
-                        <h3>
-                          <i className="bi bi-shield-lock" /> Admin Sign In
-                        </h3>
-                        <p className="text-muted">Enter your admin credentials to access the dashboard</p>
+                        <h1>Admin sign in</h1>
+                        <p className="text-muted">Use your SkillSync administrator account.</p>
                       </div>
 
-                      {error && <div className="alert alert-danger">{error}</div>}
+                      {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
                       <form onSubmit={handleSubmit}>
                         <div className="input-group-custom">

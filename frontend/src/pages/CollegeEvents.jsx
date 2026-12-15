@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from 'react';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { collegeApi } from '../utils/api';
 import { getSession } from '../utils/userSession';
 
@@ -42,10 +43,7 @@ export default function CollegeEvents() {
 
   return (
     <AppLayout role="college">
-      <header className="mb-4">
-        <h1 className="h2">College events</h1>
-        <p className="text-muted mb-0">Publish workshops, fairs, seminars, and hackathons.</p>
-      </header>
+      <PageHeading title="College events" description="Publish workshops, career fairs, seminars, and hackathons for your students." />
       {error && <p role="alert" className="alert alert-danger">{error}</p>}
       <div className="row g-4">
         <div className="col-lg-7">

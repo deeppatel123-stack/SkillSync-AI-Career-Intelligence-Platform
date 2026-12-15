@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
+import WorkspaceDialog from '../components/WorkspaceDialog';
 import { companyApi, interviewApi } from '../utils/api';
 
 export default function CandidateSearch() {
@@ -22,6 +24,14 @@ export default function CandidateSearch() {
   });
   const [msg, setMsg] = useState('');
   const [error, setError] = useState('');
+  const [scheduleError, setScheduleError] = useState('');
+  const [scheduling, setScheduling] = useState(false);
+
+  function openSchedule(candidate) {
+    setSelectedCandidate(candidate);
+    setScheduleError('');
+    setShowScheduleModal(true);
+  }
 
   useEffect(() => {
     let active = true;
@@ -44,11 +54,12 @@ export default function CandidateSearch() {
   const handleScheduleInterview = (e) => {
     e.preventDefault();
     setMsg('');
-    setError('');
+    setScheduleError('');
+    setScheduling(true);
     interviewApi.schedule({
       studentId: selectedCandidate.id,
       jobTitle: scheduleForm.jobTitle,
-      scheduledAt: scheduleForm.scheduledAt,
+      scheduledAt: new Date(scheduleForm.scheduledAt).toISOString(),
       interviewType: scheduleForm.interviewType,
       meetingLink: scheduleForm.meetingLink,
       notes: scheduleForm.notes,
@@ -57,20 +68,17 @@ export default function CandidateSearch() {
         if (res.success) {
           setMsg(`Interview scheduled successfully with ${selectedCandidate.name}!`);
           setShowScheduleModal(false);
+          setSelectedCandidate(null);
         }
       })
-      .catch(err => setError(err.message || 'Failed to schedule interview'));
+      .catch(err => setScheduleError(err.message || 'Failed to schedule interview'))
+      .finally(() => setScheduling(false));
   };
 
   return (
     <AppLayout role="company">
       <div className="container-fluid px-3">
-        <div className="d-flex justify-content-between align-items-center mb-4">
-          <div>
-            <h3 className="fw-bold mb-1"><i className="bi bi-person-search text-primary me-2" />Candidate Discovery & Talent Search</h3>
-            <p className="text-muted mb-0">Search students by skills, CGPA, and department to hire top talent</p>
-          </div>
-        </div>
+        <PageHeading title="Candidate search" description="Find students who have opted into recruiter discovery. Filter by skills, CGPA, or department." />
 
         {msg && <div className="alert alert-success alert-dismissible fade show">{msg}</div>}
         {error && <div className="alert alert-danger alert-dismissible fade show">{error}</div>}
@@ -79,8 +87,9 @@ export default function CandidateSearch() {
         <div className="card shadow-sm border-0 mb-4 p-3 bg-white">
           <form onSubmit={handleSearchSubmit} className="row g-3">
             <div className="col-md-4">
-              <label className="form-label small fw-semibold text-muted">Required Skills (Comma separated)</label>
+              <label htmlFor="candidate-skills" className="form-label small fw-semibold text-muted">Skills (comma separated)</label>
               <input
+                id="candidate-skills"
                 type="text"
                 className="form-control"
                 placeholder="e.g. React, Node, Python, SQL"
@@ -164,10 +173,7 @@ export default function CandidateSearch() {
                     </button>
                     <button
                       className="btn btn-sm btn-success flex-grow-1"
-                      onClick={() => {
-                        setSelectedCandidate(c);
-                        setShowScheduleModal(true);
-                      }}
+                      onClick={() => openSchedule(c)}
                     >
                       <i className="bi bi-calendar-plus me-1" /> Schedule
                     </button>
@@ -184,28 +190,36 @@ export default function CandidateSearch() {
           </div>
         )}
 
-        {/* Schedule Interview Modal */}
+        {!showScheduleModal && selectedCandidate && (
+          <WorkspaceDialog title={selectedCandidate.name} onClose={() => setSelectedCandidate(null)}>
+            <p>{[selectedCandidate.degree, selectedCandidate.branch, selectedCandidate.collegeName].filter(Boolean).join(' · ')}</p>
+            {selectedCandidate.bio && <p>{selectedCandidate.bio}</p>}
+            <h3>Skills</h3>
+            <p>{selectedCandidate.skills?.length ? selectedCandidate.skills.join(', ') : 'No skills listed.'}</p>
+            <button className="btn btn-primary" type="button" onClick={() => openSchedule(selectedCandidate)}>
+              <i className="bi bi-calendar-plus me-1" aria-hidden="true" /> Schedule interview
+            </button>
+          </WorkspaceDialog>
+        )}
         {showScheduleModal && selectedCandidate && (
-          <div className="modal show d-block" style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}>
-            <div className="modal-dialog">
-              <div className="modal-content">
-                <div className="modal-header">
-                  <h5 className="modal-title fw-bold"><i className="bi bi-calendar-event me-2" />Schedule Interview - {selectedCandidate.name}</h5>
-                  <button className="btn-close" onClick={() => setShowScheduleModal(false)} />
-                </div>
+          <WorkspaceDialog title={`Schedule interview with ${selectedCandidate.name}`} busy={scheduling} onClose={() => {
+            setShowScheduleModal(false);
+            setSelectedCandidate(null);
+          }}>
                 <form onSubmit={handleScheduleInterview}>
-                  <div className="modal-body">
+                  {scheduleError && <p className="alert alert-danger" role="alert">{scheduleError}</p>}
+                  <div>
                     <div className="mb-3">
-                      <label className="form-label fw-semibold">Position / Role</label>
-                      <input type="text" className="form-control" required value={scheduleForm.jobTitle} onChange={e => setScheduleForm({...scheduleForm, jobTitle: e.target.value})} />
+                      <label htmlFor="interview-position" className="form-label fw-semibold">Position</label>
+                      <input id="interview-position" type="text" className="form-control" required value={scheduleForm.jobTitle} onChange={e => setScheduleForm({...scheduleForm, jobTitle: e.target.value})} />
                     </div>
                     <div className="mb-3">
-                      <label className="form-label fw-semibold">Date & Time</label>
-                      <input type="datetime-local" className="form-control" required value={scheduleForm.scheduledAt} onChange={e => setScheduleForm({...scheduleForm, scheduledAt: e.target.value})} />
+                      <label htmlFor="interview-date" className="form-label fw-semibold">Date and time</label>
+                      <input id="interview-date" type="datetime-local" className="form-control" required value={scheduleForm.scheduledAt} onChange={e => setScheduleForm({...scheduleForm, scheduledAt: e.target.value})} />
                     </div>
                     <div className="mb-3">
-                      <label className="form-label fw-semibold">Interview Type</label>
-                      <select className="form-select" value={scheduleForm.interviewType} onChange={e => setScheduleForm({...scheduleForm, interviewType: e.target.value})}>
+                      <label htmlFor="interview-type" className="form-label fw-semibold">Interview type</label>
+                      <select id="interview-type" className="form-select" value={scheduleForm.interviewType} onChange={e => setScheduleForm({...scheduleForm, interviewType: e.target.value})}>
                         <option value="technical">Technical Round</option>
                         <option value="hr">HR Round</option>
                         <option value="screening">Screening Call</option>
@@ -213,22 +227,17 @@ export default function CandidateSearch() {
                       </select>
                     </div>
                     <div className="mb-3">
-                      <label className="form-label fw-semibold">Meeting Link (Google Meet / Zoom / Teams)</label>
-                      <input type="url" className="form-control" placeholder="https://meet.google.com/..." value={scheduleForm.meetingLink} onChange={e => setScheduleForm({...scheduleForm, meetingLink: e.target.value})} />
+                      <label htmlFor="interview-link" className="form-label fw-semibold">Meeting link</label>
+                      <input id="interview-link" type="url" className="form-control" placeholder="https://meet.google.com/..." value={scheduleForm.meetingLink} onChange={e => setScheduleForm({...scheduleForm, meetingLink: e.target.value})} />
                     </div>
                     <div className="mb-3">
-                      <label className="form-label fw-semibold">Notes for Candidate</label>
-                      <textarea className="form-control" rows="2" placeholder="Instructions or topic focus..." value={scheduleForm.notes} onChange={e => setScheduleForm({...scheduleForm, notes: e.target.value})} />
+                      <label htmlFor="interview-notes" className="form-label fw-semibold">Notes for the candidate</label>
+                      <textarea id="interview-notes" className="form-control" rows="2" placeholder="Interview format or preparation instructions" value={scheduleForm.notes} onChange={e => setScheduleForm({...scheduleForm, notes: e.target.value})} />
                     </div>
                   </div>
-                  <div className="modal-footer">
-                    <button type="button" className="btn btn-secondary" onClick={() => setShowScheduleModal(false)}>Cancel</button>
-                    <button type="submit" className="btn btn-success">Schedule & Notify Candidate</button>
-                  </div>
+                  <button type="submit" className="btn btn-primary" disabled={scheduling}>{scheduling ? 'Scheduling…' : 'Schedule and notify candidate'}</button>
                 </form>
-              </div>
-            </div>
-          </div>
+          </WorkspaceDialog>
         )}
       </div>
     </AppLayout>

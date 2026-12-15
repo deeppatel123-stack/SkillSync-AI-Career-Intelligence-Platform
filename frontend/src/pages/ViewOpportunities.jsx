@@ -1,382 +1,249 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+﻿import { useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import { applicationApi, opportunityApi, userApi } from '../utils/api';
 import { getSession } from '../utils/userSession';
 
-function OpportunityDetailModal({ opportunity, organizerName, onClose, showApply, onApply, hasApplied, deadlinePassed, saved, onToggleSave }) {
-  if (!opportunity) return null;
+const types = { job: 'Job', internship: 'Internship', hackathon: 'Hackathon', event: 'Event' };
+const reviews = { approved: 'Approved', rejected: 'Rejected', pending: 'Pending review' };
+const formatter = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' });
+
+function isClosed(opportunity) {
+  return opportunity.status === 'closed' || new Date(opportunity.deadline) < new Date();
+}
+
+function OpportunityMeta({ opportunity }) {
+  return (
+    <div className="workspace-opportunity-meta">
+      <span><i className="bi bi-building" aria-hidden="true" /> {opportunity.organizerName || 'Organizer'}</span>
+      {opportunity.location && <span><i className="bi bi-geo-alt" aria-hidden="true" /> {opportunity.location}</span>}
+      {opportunity.deadline && <span><i className="bi bi-calendar3" aria-hidden="true" /> <time dateTime={opportunity.deadline}>{formatter.format(new Date(opportunity.deadline))}</time></span>}
+    </div>
+  );
+}
+
+function OpportunityDialog({ opportunity, isStudent, applied, onApplied, onClose }) {
+  const dialog = useRef(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => { if (element.open) element.close(); };
+  }, []);
+
+  async function submit(event) {
+    event.preventDefault();
+    const fields = new FormData(event.currentTarget);
+    const resume = fields.get('resume');
+    if (!resume?.size) fields.delete('resume');
+    else if (resume.size > 5 * 1024 * 1024) {
+      setError('Choose a résumé file of 5 MB or less.');
+      return;
+    }
+    fields.set('opportunityId', opportunity.id);
+    setSubmitting(true);
+    setError('');
+    try {
+      await applicationApi.create(fields);
+      onApplied(opportunity.id);
+    } catch (failure) {
+      setError(failure.message);
+    } finally {
+      setSubmitting(false);
+    }
+  }
 
   return (
-    <>
-      <div
-        className="modal fade show d-block"
-        tabIndex={-1}
-        role="dialog"
-        style={{ background: 'rgba(0,0,0,0.5)' }}
-        onClick={onClose}
-      >
-        <div className="modal-dialog modal-lg modal-dialog-centered" onClick={(e) => e.stopPropagation()}>
-          <div className="modal-content">
-            <div className="modal-header">
-              <h5 className="modal-title">{opportunity.title}</h5>
-              {showApply && (
-                <button
-                  type="button"
-                  className={`btn btn-sm ${saved ? 'btn-warning' : 'btn-outline-warning'} me-2`}
-                  onClick={() => onToggleSave(opportunity.id)}
-                >
-                  <i className={`bi ${saved ? 'bi-bookmark-fill' : 'bi-bookmark'}`} />
-                </button>
-              )}
-              <button type="button" className="btn-close" onClick={onClose} aria-label="Close" />
-            </div>
-            <div className="modal-body">
-              <div className="row g-3">
-                <div className="col-md-6">
-                  <h6 className="text-muted">Opportunity Type</h6>
-                  <p>
-                    <span className={`type-badge ${opportunity.type}`}>{opportunity.type}</span>
-                  </p>
-                  <h6 className="text-muted">Description</h6>
-                  <p>{opportunity.description}</p>
-                  <h6 className="text-muted">Requirements</h6>
-                  <p>{opportunity.requirements || 'Not specified'}</p>
-                  <h6 className="text-muted">Benefits</h6>
-                  <p>{opportunity.benefits || 'Not specified'}</p>
-                </div>
-                <div className="col-md-6">
-                  <h6 className="text-muted">Posted By</h6>
-                  <p>{organizerName}</p>
-                  <h6 className="text-muted">Location</h6>
-                  <p>{opportunity.location || 'Not specified'}</p>
-                  <h6 className="text-muted">Deadline</h6>
-                  <p>{opportunity.deadline}</p>
-                  <h6 className="text-muted">Status</h6>
-                  <p>
-                    {deadlinePassed ? (
-                      <span className="badge bg-danger">Closed</span>
-                    ) : (
-                      <span className="badge bg-success">Open</span>
-                    )}
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="modal-footer">
-              <button type="button" className="btn btn-secondary" onClick={onClose}>
-                Close
-              </button>
-              {showApply && !deadlinePassed && !hasApplied && (
-                <button
-                  type="button"
-                  className="btn btn-primary"
-                  onClick={() => {
-                    onApply();
-                    onClose();
-                  }}
-                >
-                  Apply Now
-                </button>
-              )}
-              {showApply && hasApplied && (
-                <button type="button" className="btn btn-success" disabled>
-                  Applied
-                </button>
-              )}
-            </div>
-          </div>
+    <dialog ref={dialog} className="workspace-opportunity-dialog" aria-labelledby="opportunity-dialog-title" onCancel={(event) => {
+      event.preventDefault();
+      if (!submitting) onClose();
+    }}>
+      <header>
+        <div>
+          <span className={`workspace-opportunity-tag tag-${opportunity.type}`}>{types[opportunity.type]}</span>
+          <h2 id="opportunity-dialog-title">{opportunity.title}</h2>
+          <OpportunityMeta opportunity={opportunity} />
         </div>
+        <button className="workspace-icon-button" aria-label="Close opportunity" type="button" onClick={onClose} disabled={submitting}>
+          <i className="bi bi-x-lg" aria-hidden="true" />
+        </button>
+      </header>
+      <div className="workspace-opportunity-dialog-body">
+        <p>{opportunity.description}</p>
+        {opportunity.requirements && <><h3>Requirements</h3><p>{opportunity.requirements}</p></>}
+        {opportunity.benefits && <><h3>Benefits</h3><p>{opportunity.benefits}</p></>}
+        {isStudent && applied ? (
+          <div className="workspace-application-success" role="status">
+            <strong><i className="bi bi-check-circle" aria-hidden="true" /> Application submitted</strong>
+            <Link to="/applications">Track in My applications <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
+          </div>
+        ) : isStudent && !isClosed(opportunity) ? (
+          <form className="workspace-application-form" onSubmit={submit}>
+            <h3>Apply for this opportunity</h3>
+            <p>Your application will use the contact and education details in your profile.</p>
+            <label htmlFor="application-note">Message to the organizer <span>(optional)</span></label>
+            <textarea id="application-note" className="form-control" name="coverLetter" rows={3} maxLength={2000} />
+            <label htmlFor="application-resume">Résumé <span>(optional)</span></label>
+            <input className="form-control" id="application-resume" type="file" name="resume" accept=".pdf,.doc,.docx" aria-describedby="resume-file-hint" />
+            <small id="resume-file-hint">PDF, DOC, or DOCX up to 5 MB.</small>
+            {error && <p className="alert alert-danger mb-0" role="alert">{error}</p>}
+            <button className="btn btn-primary" type="submit" disabled={submitting}>{submitting ? 'Submitting…' : 'Submit application'}</button>
+          </form>
+        ) : isStudent && <p className="mb-0">Applications are closed.</p>}
       </div>
-      <div className="modal-backdrop fade show" />
-    </>
+    </dialog>
   );
 }
 
 export default function ViewOpportunities() {
-  const navigate = useNavigate();
   const session = getSession();
-  const sessionRole = session?.role;
-  const isOrganizerView = sessionRole === 'college' || sessionRole === 'company';
-  const layoutRole = sessionRole || 'student';
-
-  const [typeFilter, setTypeFilter] = useState('all');
+  const role = session?.role || 'student';
+  const isStudent = role === 'student';
+  const isOrganizer = ['college', 'company'].includes(role);
+  const organizerId = isOrganizer ? session?.id : undefined;
+  const [params, setParams] = useSearchParams();
+  const selectedId = params.get('opening');
+  const [type, setType] = useState('all');
   const [search, setSearch] = useState('');
   const [savedOnly, setSavedOnly] = useState(false);
   const [applied, setApplied] = useState(new Set());
   const [saved, setSaved] = useState(new Set());
-  const [detailOpp, setDetailOpp] = useState(null);
-  const [opportunities, setOpportunities] = useState([]);
-  const [appCounts, setAppCounts] = useState({});
+  const [result, setResult] = useState({ state: 'loading', opportunities: [] });
+  const [linkedOpportunity, setLinkedOpportunity] = useState(null);
+  const [counts, setCounts] = useState({});
+  const [error, setError] = useState('');
+  const [retry, setRetry] = useState(0);
 
   useEffect(() => {
-    const params = isOrganizerView
-      ? { organizerId: session?.id }
-      : { forStudent: 'true' };
-    opportunityApi
-      .list(params)
-      .then((data) => setOpportunities(data.opportunities || []))
-      .catch(() => setOpportunities([]));
-
-    if (!isOrganizerView && session?.role === 'student') {
-      applicationApi
-        .list()
-        .then((data) => {
-          const ids = new Set((data.applications || []).map((a) => a.opportunityId));
-          setApplied(ids);
-        })
-        .catch(() => {});
-      userApi
-        .getSaved()
-        .then((data) => {
-          const ids = new Set((data.opportunities || []).map((o) => o.id));
-          setSaved(ids);
-        })
-        .catch(() => {});
+    let active = true;
+    opportunityApi.list(organizerId ? { organizerId } : { forStudent: 'true' })
+      .then((data) => { if (active) setResult({ state: 'loaded', opportunities: data.opportunities || [] }); })
+      .catch(() => { if (active) setResult({ state: 'error', opportunities: [] }); });
+    if (isStudent || isOrganizer) {
+      applicationApi.list().then((data) => {
+        if (!active) return;
+        if (isStudent) setApplied((current) => new Set([...current, ...(data.applications || []).map((item) => item.opportunityId)]));
+        else setCounts((data.applications || []).reduce((values, item) => {
+          values[item.opportunityId] = (values[item.opportunityId] || 0) + 1;
+          return values;
+        }, {}));
+      }).catch(() => {});
     }
-    if (isOrganizerView) {
-      applicationApi
-        .list()
-        .then((data) => {
-          const counts = {};
-          (data.applications || []).forEach((a) => {
-            counts[a.opportunityId] = (counts[a.opportunityId] || 0) + 1;
-          });
-          setAppCounts(counts);
-        })
-        .catch(() => {});
+    if (isStudent) {
+      userApi.getSaved().then((data) => {
+        if (active) setSaved(new Set((data.opportunities || []).map((item) => item.id)));
+      }).catch(() => {});
     }
-  }, [isOrganizerView, session?.id, session?.role]);
+    return () => { active = false; };
+  }, [organizerId, isOrganizer, isStudent, retry]);
 
-  const baseOpps = useMemo(() => opportunities, [opportunities]);
+  const query = search.trim().toLowerCase();
+  const filtered = result.opportunities.filter((item) => (
+    (type === 'all' || item.type === type) &&
+    (!savedOnly || saved.has(item.id)) &&
+    (!query || [item.title, item.description, item.organizerName, item.location].some((value) => value?.toLowerCase().includes(query)))
+  ));
+  const listSelection = result.opportunities.find((item) => item.id === selectedId);
+  const selected = listSelection || (linkedOpportunity?.id === selectedId ? linkedOpportunity.opportunity : null);
 
-  const filtered = useMemo(() => {
-    let data = baseOpps;
-    if (typeFilter !== 'all') {
-      data = data.filter((o) => o.type === typeFilter);
-    }
-    if (savedOnly) {
-      data = data.filter((o) => saved.has(o.id));
-    }
-    if (search.trim()) {
-      const q = search.toLowerCase();
-      data = data.filter(
-        (o) =>
-          o.title.toLowerCase().includes(q) ||
-          o.description.toLowerCase().includes(q) ||
-          (o.organizerName || '').toLowerCase().includes(q),
-      );
-    }
-    return [...data].reverse();
-  }, [baseOpps, typeFilter, savedOnly, saved, search]);
+  useEffect(() => {
+    if (!selectedId || listSelection || result.state === 'loading') return;
+    let active = true;
+    opportunityApi.get(selectedId)
+      .then((data) => { if (active) setLinkedOpportunity({ id: selectedId, opportunity: data.opportunity }); })
+      .catch(() => { if (active) setLinkedOpportunity({ id: selectedId, opportunity: null }); });
+    return () => { active = false; };
+  }, [selectedId, listSelection, result.state]);
 
-  const getOrganizerName = (o) => o.organizerName || 'Unknown';
+  function selectOpportunity(id) {
+    setParams((current) => {
+      const next = new URLSearchParams(current);
+      if (id) next.set('opening', id);
+      else next.delete('opening');
+      return next;
+    }, { replace: true });
+  }
 
-  const handleToggleSave = async (oppId) => {
+  async function toggleSaved(id) {
+    setError('');
     try {
-      if (saved.has(oppId)) {
-        await userApi.unsaveOpportunity(oppId);
-        setSaved((prev) => {
-          const next = new Set(prev);
-          next.delete(oppId);
-          return next;
-        });
-      } else {
-        await userApi.saveOpportunity(oppId);
-        setSaved((prev) => new Set(prev).add(oppId));
-      }
-    } catch (err) {
-      alert(err.message);
+      const response = await (saved.has(id) ? userApi.unsaveOpportunity(id) : userApi.saveOpportunity(id));
+      setSaved((current) => {
+        const next = new Set(current);
+        if (response.saved) next.add(id);
+        else next.delete(id);
+        return next;
+      });
+    } catch (failure) {
+      setError(failure.message);
     }
-  };
-
-  const handleApply = async (oppId) => {
-    try {
-      const form = new FormData();
-      form.append('opportunityId', oppId);
-      await applicationApi.create(form);
-      setApplied((prev) => new Set(prev).add(oppId));
-    } catch (err) {
-      alert(err.message);
-    }
-  };
+  }
 
   return (
-    <AppLayout role={layoutRole}>
-      <div className="page-header">
-        <div>
-          <h2 className="page-title">{isOrganizerView ? 'My Posted Opportunities' : 'Opportunities'}</h2>
-          <p className="page-subtitle">
-            {isOrganizerView
-              ? 'View your posted opportunities, application counts, and posting details'
-              : 'Browse internships, jobs, hackathons & events tailored for you'}
-          </p>
+    <AppLayout role={role}>
+      <PageHeading title={isOrganizer ? 'My opportunities' : 'Explore opportunities'}
+        description={isOrganizer ? 'See your listings, approval status, and applications.' : 'Find roles and events, save your shortlist, and apply from your workspace.'}>
+        {isOrganizer && <Link to="/opportunities/add" className="btn btn-primary"><i className="bi bi-plus-lg me-1" aria-hidden="true" /> Post opportunity</Link>}
+      </PageHeading>
+      <div className="workspace-filters">
+        <label>Search<input className="form-control" type="search" value={search} placeholder="Role, organization, or location" onChange={(event) => setSearch(event.target.value)} /></label>
+        <label>Type<select className="form-select" value={type} onChange={(event) => setType(event.target.value)}>
+          <option value="all">All types</option>
+          {Object.entries(types).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+        </select></label>
+        {isStudent && <button type="button" className={`btn ${savedOnly ? 'btn-primary' : 'btn-outline-primary'}`}
+          aria-pressed={savedOnly} onClick={() => setSavedOnly((current) => !current)}>
+          <i className="bi bi-bookmark me-1" aria-hidden="true" /> Saved only
+        </button>}
+      </div>
+      {error && <p className="alert alert-danger" role="alert">{error}</p>}
+      {selectedId && linkedOpportunity?.id === selectedId && !selected && <p className="alert alert-secondary" role="status">This opportunity is no longer available in your workspace.</p>}
+      {result.state === 'loading' && <p className="workspace-list-status" role="status">Loading opportunities…</p>}
+      {result.state === 'error' && <div className="workspace-empty" role="alert">
+        <h2>Could not load opportunities</h2>
+        <button type="button" className="btn btn-outline-primary" onClick={() => {
+          setResult({ state: 'loading', opportunities: [] });
+          setRetry((current) => current + 1);
+        }}>Try again</button>
+      </div>}
+      {result.state === 'loaded' && <>
+        <p className="workspace-list-status" role="status">{filtered.length} {filtered.length === 1 ? 'opportunity' : 'opportunities'}</p>
+        {!filtered.length && <div className="workspace-empty">
+          <i className="bi bi-compass" aria-hidden="true" />
+          <h2>No opportunities match</h2>
+          <p>Try changing your search or filters.</p>
+          <button type="button" className="btn btn-outline-primary" onClick={() => { setSearch(''); setType('all'); setSavedOnly(false); }}>Clear filters</button>
+        </div>}
+        <div className="workspace-opportunity-grid">
+          {filtered.map((item) => (
+            <article className="workspace-opportunity-card" key={item.id}>
+              <div className="workspace-opportunity-card-top">
+                <span className={`workspace-opportunity-tag tag-${item.type}`}>{types[item.type]}</span>
+                {isStudent && <button className="workspace-icon-button" type="button" aria-pressed={saved.has(item.id)}
+                  aria-label={`Save ${item.title}`} onClick={() => toggleSaved(item.id)}>
+                  <i className={saved.has(item.id) ? 'bi bi-bookmark-fill' : 'bi bi-bookmark'} aria-hidden="true" />
+                </button>}
+              </div>
+              <h2>{item.title}</h2>
+              <p>{item.description}</p>
+              <OpportunityMeta opportunity={item} />
+              <footer>
+                {isOrganizer && <span>{reviews[item.reviewStatus] || 'Pending review'} · {counts[item.id] || 0} applications</span>}
+                {isStudent && applied.has(item.id) && <span><i className="bi bi-check2" aria-hidden="true" /> Applied</span>}
+                {isClosed(item) && <span>Closed</span>}
+                <button type="button" className="btn btn-sm btn-outline-primary ms-auto" onClick={() => selectOpportunity(item.id)}>View details</button>
+                {isOrganizer && <Link to={`/opportunities/edit/${item.id}`} className="btn btn-sm btn-outline-secondary">Edit</Link>}
+              </footer>
+            </article>
+          ))}
         </div>
-      </div>
-
-      <div className="filter-bar">
-        <div className="row g-3">
-          <div className="col-lg-3 col-md-4 col-sm-12">
-            <div className="filter-group">
-              <label htmlFor="typeFilter">Type</label>
-              <select
-                id="typeFilter"
-                className="form-select"
-                value={typeFilter}
-                onChange={(e) => setTypeFilter(e.target.value)}
-              >
-                <option value="all">All Types</option>
-                <option value="hackathon">Hackathon</option>
-                <option value="internship">Internship</option>
-                <option value="job">Job</option>
-                <option value="event">Event</option>
-              </select>
-            </div>
-          </div>
-          <div className="col-lg-6 col-md-5 col-sm-12">
-            <div className="filter-group">
-              <label htmlFor="searchBox">Search</label>
-              <input
-                type="text"
-                id="searchBox"
-                className="form-control"
-                placeholder="Search opportunities by title, type or organizer..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-          </div>
-          <div className="col-lg-3 col-md-3 col-sm-12">
-            <div className="filter-group">
-              <label>&nbsp;</label>
-              {!isOrganizerView && (
-                <button
-                  type="button"
-                  className={`btn ${savedOnly ? 'btn-warning' : 'btn-outline-warning'} w-100`}
-                  onClick={() => setSavedOnly((prev) => !prev)}
-                >
-                  <i className={`bi ${savedOnly ? 'bi-bookmark-fill' : 'bi-bookmark'}`} /> Saved
-                </button>
-              )}
-              {isOrganizerView && (
-                <button type="button" className="btn btn-primary w-100">
-                  <i className="bi bi-funnel" /> Filter
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="opportunity-list" id="opportunityList">
-        {!filtered.length ? (
-          <div className="opportunity-empty">
-            <i className="bi bi-inbox" />
-            <p>No opportunities found</p>
-          </div>
-        ) : (
-          filtered.map((o) => {
-            const organizerName = getOrganizerName(o);
-            const deadlinePassed = new Date(o.deadline) < new Date() || o.status === 'closed';
-            const hasApplied = applied.has(o.id);
-            const appCount = appCounts[o.id] || 0;
-            const reviewLabel =
-              o.reviewStatus === 'approved'
-                ? 'Approved'
-                : o.reviewStatus === 'rejected'
-                  ? 'Rejected'
-                  : 'Pending Review';
-
-            return (
-              <article key={o.id} className="opportunity-list-item">
-                <div className="opportunity-list-main">
-                  <div className="opportunity-list-header">
-                    <h3>{o.title}</h3>
-                    <span className={`type-badge ${o.type}`}>{o.type}</span>
-                  </div>
-                  <p className="opportunity-list-desc">{o.description}</p>
-                  <div className="opportunity-list-meta">
-                    <span>
-                      <i className="bi bi-building" /> {organizerName}
-                    </span>
-                    <span>
-                      <i className="bi bi-geo-alt" /> {o.location || 'Not specified'}
-                    </span>
-                    <span>
-                      <i className="bi bi-calendar-event" /> Deadline: {o.deadline}
-                    </span>
-                    {isOrganizerView && (
-                      <span>
-                        <i className="bi bi-people-fill" /> {appCount} Application{appCount !== 1 ? 's' : ''}
-                      </span>
-                    )}
-                    {isOrganizerView && (
-                      <span className={`badge ${o.reviewStatus === 'approved' ? 'bg-success' : o.reviewStatus === 'rejected' ? 'bg-danger' : 'bg-warning'}`}>
-                        {reviewLabel}
-                      </span>
-                    )}
-                    {deadlinePassed && <span className="badge bg-danger">Closed</span>}
-                  </div>
-                </div>
-
-                <div className="opportunity-list-actions">
-                  {!isOrganizerView && (
-                    <button
-                      type="button"
-                      className={`btn ${saved.has(o.id) ? 'btn-warning' : 'btn-outline-warning'} opportunity-btn`}
-                      onClick={() => handleToggleSave(o.id)}
-                      title={saved.has(o.id) ? 'Remove from saved' : 'Save opportunity'}
-                    >
-                      <i className={`bi ${saved.has(o.id) ? 'bi-bookmark-fill' : 'bi-bookmark'}`} />
-                    </button>
-                  )}
-                  {!isOrganizerView && !deadlinePassed && (
-                    hasApplied ? (
-                      <button type="button" className="btn btn-success opportunity-btn" disabled>
-                        <i className="bi bi-check-circle" /> Applied
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-primary opportunity-btn"
-                        onClick={() => handleApply(o.id)}
-                      >
-                        Apply Now
-                      </button>
-                    )
-                  )}
-                  <button
-                    type="button"
-                    className="btn btn-outline-primary opportunity-btn"
-                    onClick={() => setDetailOpp(o)}
-                  >
-                    <i className="bi bi-eye" /> View Details
-                  </button>
-                  {isOrganizerView && (
-                    <button type="button" className="btn btn-outline-secondary opportunity-btn" onClick={() => navigate(`/opportunities/edit/${o.id}`)}>
-                      <i className="bi bi-pencil" /> Edit Post
-                    </button>
-                  )}
-                </div>
-              </article>
-            );
-          })
-        )}
-      </div>
-
-      {detailOpp && (
-        <OpportunityDetailModal
-          opportunity={detailOpp}
-          organizerName={getOrganizerName(detailOpp)}
-          onClose={() => setDetailOpp(null)}
-          showApply={!isOrganizerView}
-          onApply={() => handleApply(detailOpp.id)}
-          hasApplied={applied.has(detailOpp.id)}
-          saved={saved.has(detailOpp.id)}
-          onToggleSave={handleToggleSave}
-          deadlinePassed={new Date(detailOpp.deadline) < new Date() || detailOpp.status === 'closed'}
-        />
-      )}
+      </>}
+      {selected && <OpportunityDialog key={selected.id} opportunity={selected} isStudent={isStudent}
+        applied={applied.has(selected.id)} onClose={() => selectOpportunity(null)}
+        onApplied={(id) => setApplied((current) => new Set(current).add(id))} />}
     </AppLayout>
   );
 }

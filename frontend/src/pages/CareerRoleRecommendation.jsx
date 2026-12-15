@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
+import PageHeading from '../components/PageHeading';
 import SkillSelector from '../components/SkillSelector';
 import { aiApi } from '../utils/aiApi';
 import { getSession } from '../utils/userSession';
@@ -70,17 +71,10 @@ export default function CareerRoleRecommendation() {
   return (
     <AppLayout role="student">
       <div className="container-fluid px-3">
+        <PageHeading title="Career recommendations" description="Explore roles based on your skills, interests, and experience." />
         <div className="row">
           <div className="col-12">
             <div className="ai-card">
-              <div className="ai-card-header">
-                <i className="bi bi-briefcase-fill" />
-                <div>
-                  <h3>AI Career Recommendation</h3>
-                  <p>Get a personalized career recommendation based on your skills, projects, and interests</p>
-                </div>
-              </div>
-
               {profileIncomplete ? (
                 <div className="ai-error" style={{ textAlign: 'center', padding: '24px' }}>
                   <i className="bi bi-exclamation-circle-fill" style={{ fontSize: 32, display: 'block', marginBottom: 12 }} />

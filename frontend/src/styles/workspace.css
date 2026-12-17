@@ -622,3 +622,12 @@ body:has(.workspace-opportunity-dialog[open]) { overflow: hidden; }
 .record-add { display: block; padding: 10px 16px; margin: 4px 0; width: 100%; text-align: left; font-weight: 650; border: 1px dashed var(--border-strong); border-radius: 8px; background: var(--bg-secondary); color: var(--accent-deeper); }
 .record-add:hover { background: var(--accent-light); }
 .editor-section:focus-within { position: relative; z-index: 1; }
+
+.dashboard-next { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin-bottom: 24px; }
+.dashboard-next a { display: flex; gap: 14px; align-items: center; padding: 20px; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; }
+.dashboard-next a:hover { border-color: var(--accent-deeper); }
+.dashboard-next a > i:first-child { padding: 10px; border-radius: 8px; color: var(--accent-deeper); background: var(--accent-light); }
+.dashboard-next a > i:last-child { margin-left: auto; }
+.dashboard-next strong, .dashboard-next small { display: block; }
+.dashboard-next small { color: var(--text-muted); margin-top: 4px; }
+@media(max-width:800px) { .dashboard-next { grid-template-columns: 1fr; gap: 6px; } .dashboard-next a { padding: 12px; } }

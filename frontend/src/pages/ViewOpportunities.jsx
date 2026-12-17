@@ -40,7 +40,7 @@ function OpportunityDialog({ opportunity, isStudent, applied, onApplied, onClose
     const resume = fields.get('resume');
     if (!resume?.size) fields.delete('resume');
     else if (resume.size > 5 * 1024 * 1024) {
-      setError('Choose a résumé file of 5 MB or less.');
+      setError('Choose a resume file of 5 MB or less.');
       return;
     }
     fields.set('opportunityId', opportunity.id);
@@ -88,7 +88,7 @@ function OpportunityDialog({ opportunity, isStudent, applied, onApplied, onClose
             <label htmlFor="application-note">Message to the organizer <span>(optional)</span></label>
             <textarea id="application-note" className="form-control" name="coverLetter" rows={3} maxLength={2000} />
             </div><div className="application-attachment">
-            <label htmlFor="application-resume"><i className="bi bi-paperclip" aria-hidden="true" /> Résumé <span>(optional)</span></label>
+            <label htmlFor="application-resume"><i className="bi bi-paperclip" aria-hidden="true" /> Resume <span>(optional)</span></label>
             <input className="form-control" id="application-resume" type="file" name="resume" accept=".pdf,.doc,.docx" aria-describedby="resume-file-hint" />
             <small id="resume-file-hint">PDF, DOC, or DOCX up to 5 MB.</small>
             </div></div>

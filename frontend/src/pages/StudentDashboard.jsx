@@ -2,20 +2,14 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import PageHeading from '../components/PageHeading';
-import { opportunityApi, interviewApi, userApi } from '../utils/api';
+import { opportunityApi, interviewApi } from '../utils/api';
 import { getSession } from '../utils/userSession';
 
 export default function StudentDashboard() {
   const currentUser = getSession();
-  const [stats, setStats] = useState({
-    totalApplications: 0,
-    availableOpportunities: 0,
-    shortlisted: 0,
-    eventsJoined: 0,
-  });
+  const [stats, setStats] = useState(null);
   const [opportunities, setOpportunities] = useState([]);
-  const [interviews, setInterviews] = useState([]);
-  const [savedOpps, setSavedOpps] = useState([]);
+  const [interviews, setInterviews] = useState(null);
 
   useEffect(() => {
     opportunityApi.dashboardStats()
@@ -36,19 +30,13 @@ export default function StudentDashboard() {
       })
       .catch(() => {});
 
-    userApi.getSaved()
-      .then((data) => {
-        if (data.success) setSavedOpps(data.opportunities || []);
-      })
-      .catch(() => {});
+
   }, []);
 
   // Profile Completion Calculation & Missing Fields
   const completionItems = [
-    { label: 'Profile Photo', done: !!currentUser.profilePhoto, link: '/student/profile' },
     { label: 'Technical Skills', done: (currentUser.skills || []).length > 0, link: '/student/profile' },
     { label: 'Projects', done: (currentUser.projects || []).length > 0, link: '/student/profile' },
-    { label: 'Resume', done: !!currentUser.resume, link: '/resume' },
     { label: 'Certifications', done: (currentUser.certifications || []).length > 0, link: '/student/profile' },
     { label: 'LinkedIn / GitHub', done: !!(currentUser.linkedin || currentUser.github), link: '/student/profile' },
   ];
@@ -87,6 +75,15 @@ export default function StudentDashboard() {
     .sort((a, b) => b.score - a.score)
     .slice(0, 4);
 
+  const nextInterview = interviews?.filter(item => !['completed', 'cancelled'].includes(item.status) && new Date(item.scheduledAt) >= new Date())
+    .sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))[0];
+  const missing = completionItems.find(item => !item.done);
+  const nextSteps = [
+    { title: 'Applications', icon: 'file-earmark-text', detail: stats ? `${stats.totalApplications} submitted` : 'Review submission status', to: '/applications' },
+    { title: 'Interviews', icon: 'calendar2-check', detail: nextInterview ? new Date(nextInterview.scheduledAt).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' }) : interviews ? 'No upcoming interviews' : 'Check your schedule', to: '/student/interviews' },
+    { title: 'My profile', icon: 'person-vcard', detail: missing ? 'Next: add ' + missing.label.toLowerCase() : 'Review your profile', to: '/student/profile' },
+  ];
+
   return (
     <AppLayout role="student">
       <div className="container-fluid px-3">
@@ -99,6 +96,14 @@ export default function StudentDashboard() {
               <i className="bi bi-file-earmark-arrow-down me-1" /> Resume Builder
             </Link>
         </PageHeading>
+
+        <nav className="dashboard-next" aria-label="Student next steps">
+          {nextSteps.map(step => <Link to={step.to} key={step.to}>
+            <i className={'bi bi-' + step.icon} aria-hidden="true" />
+            <span><strong>{step.title}</strong><small>{step.detail}</small></span>
+            <i className="bi bi-arrow-right" aria-hidden="true" />
+          </Link>)}
+        </nav>
 
         {/* Readiness & Profile Completion Row */}
         <div className="row g-4 mb-4">
@@ -178,65 +183,6 @@ export default function StudentDashboard() {
                 ))}
               </div>
             </div>
-          </div>
-        </div>
-
-        {/* Core Stats Overview */}
-        <div className="row g-3 mb-4">
-          <div className="col-lg-3 col-md-6">
-            <Link to="/applications" className="card-box text-decoration-none p-3 shadow-sm h-100 d-block">
-              <div className="d-flex align-items-center">
-                <div className="stat-icon icon-blue me-3">
-                  <i className="bi bi-file-earmark-text-fill" />
-                </div>
-                <div>
-                  <h3 className="fw-bold mb-0 text-primary">{stats.totalApplications}</h3>
-                  <span className="text-muted small fw-medium">My Applications</span>
-                </div>
-              </div>
-            </Link>
-          </div>
-
-          <div className="col-lg-3 col-md-6">
-            <Link to="/opportunities" className="card-box text-decoration-none p-3 shadow-sm h-100 d-block">
-              <div className="d-flex align-items-center">
-                <div className="stat-icon icon-blue me-3">
-                  <i className="bi bi-search" />
-                </div>
-                <div>
-                  <h3 className="fw-bold mb-0 text-primary">{stats.availableOpportunities}</h3>
-                  <span className="text-muted small fw-medium">Active Opportunities</span>
-                </div>
-              </div>
-            </Link>
-          </div>
-
-          <div className="col-lg-3 col-md-6">
-            <Link to="/student/saved" className="card-box text-decoration-none p-3 shadow-sm h-100 d-block">
-              <div className="d-flex align-items-center">
-                <div className="stat-icon icon-orange me-3">
-                  <i className="bi bi-bookmark-star-fill" />
-                </div>
-                <div>
-                  <h3 className="fw-bold mb-0 text-primary">{savedOpps.length}</h3>
-                  <span className="text-muted small fw-medium">Saved Items</span>
-                </div>
-              </div>
-            </Link>
-          </div>
-
-          <div className="col-lg-3 col-md-6">
-            <Link to="/student/interviews" className="card-box text-decoration-none p-3 shadow-sm h-100 d-block">
-              <div className="d-flex align-items-center">
-                <div className="stat-icon icon-green me-3">
-                  <i className="bi bi-calendar-check-fill" />
-                </div>
-                <div>
-                  <h3 className="fw-bold mb-0 text-primary">{interviews.length}</h3>
-                  <span className="text-muted small fw-medium">Scheduled Interviews</span>
-                </div>
-              </div>
-            </Link>
           </div>
         </div>
 

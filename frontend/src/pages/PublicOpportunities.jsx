@@ -2,7 +2,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import PublicNavbar from '../components/PublicNavbar';
 import Footer from '../components/Footer';
-import { categories, usePublicOpenings } from '../utils/publicOpenings';
+import { categories, deadlinePassed, usePublicOpenings } from '../utils/publicOpenings';
 
 const typeLabels = Object.fromEntries(categories.map(([key, label]) => [key, label]));
 const opportunityTypes = { job: 'Job', internship: 'Internship', hackathon: 'Hackathon', event: 'Event' };
@@ -64,11 +64,11 @@ export default function PublicOpportunities() {
         </div>}
         {status === 'loaded' && <>
           <p role="status" className="public-opportunity-total">{opportunities.length} {opportunities.length === 1 ? 'opportunity' : 'opportunities'}</p>
-          {!opportunities.length && <p className="public-opportunity-message">{query || type !== 'all' ? 'No opportunities match this search.' : 'There are no open listings right now.'}</p>}
+          {!opportunities.length && <p className="public-opportunity-message">{query || type !== 'all' ? 'No opportunities match this search.' : 'No opportunities have been published yet.'}</p>}
           <div className="public-opportunity-grid">
             {opportunities.map((item) => (
               <article className="public-opportunity-card" id={'listing-' + item.id} key={item.id}>
-                <span className="public-opportunity-type">{opportunityTypes[item.type] || 'Opportunity'}</span>
+                <span className="public-opportunity-type">{opportunityTypes[item.type] || 'Opportunity'}{deadlinePassed(item) && ' / Closed'}</span>
                 <h2>{item.title}</h2>
                 <p>{[item.organizerName, item.location].filter(Boolean).join(' · ')}</p>
                 {item.deadline && <span className="public-opportunity-deadline"><i className="bi bi-calendar3" aria-hidden="true" /> <time dateTime={item.deadline}>{deadlineFormat.format(new Date(item.deadline))}</time></span>}

@@ -18,7 +18,7 @@ export const workspaces = {
         entry('/student/drives', 'Campus drives', 'building'),
       ] },
       { title: 'Career development', items: [
-        entry('/resume', 'Résumé builder', 'file-earmark-person'),
+        entry('/resume', 'Resume builder', 'file-earmark-person'),
         entry('/ai/profile-analysis', 'Profile analysis', 'bar-chart'),
         entry('/ai/career-role', 'Career recommendations', 'signpost-split'),
         entry('/ai/skill-gap', 'Skill gap analysis', 'bullseye'),

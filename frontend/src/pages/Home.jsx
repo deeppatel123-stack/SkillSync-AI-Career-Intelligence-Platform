@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { categories, usePublicOpenings } from '../utils/publicOpenings';
+import { categories, deadlinePassed, usePublicOpenings } from '../utils/publicOpenings';
 import { Link, useNavigate } from 'react-router-dom';
 import PublicNavbar from '../components/PublicNavbar';
 import Footer from '../components/Footer';
@@ -9,7 +9,7 @@ import '../styles/landing.css';
 const portals = [
   {
     id: 'student', title: 'Students', icon: 'mortarboard', action: 'Create student account',
-    description: 'Build your résumé, find roles worth applying for, and see where each application stands.',
+    description: 'Build your resume, find roles worth applying for, and see where each application stands.',
     steps: [['person-vcard', 'Build your profile'], ['compass', 'Find an opportunity'], ['calendar2-check', 'Track your next step']],
   },
   {
@@ -77,7 +77,7 @@ export default function Home() {
 
         <section className="landing-shell landing-section board-section" aria-labelledby="board-heading">
           <header className="board-heading landing-section-heading">
-            <div><h2 id="board-heading">Open for applications</h2><p>Current openings from colleges and hiring teams.</p></div>
+            <div><h2 id="board-heading">Opportunity directory</h2><p>Browse listings from colleges and hiring teams.</p></div>
             <Link className="landing-role-link" to="/explore">View all opportunities <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
           </header>
             <form className="discovery-search board-search" role="search" onSubmit={search}>
@@ -93,10 +93,10 @@ export default function Home() {
           {status === 'error' && <div className="board-message" role="alert">We could not load openings. <button className="landing-button landing-button-outline" onClick={retry}>Try again</button></div>}
           {status === 'loaded' && (openings.length ? <ul className="opening-list">{openings.slice(0, 4).map(item => (
             <li key={item.id}><Link to={'/explore?opening=' + encodeURIComponent(item.id)}>
-              <span className="public-opportunity-type">{item.type}</span><strong>{item.title}</strong>
+              <span className="public-opportunity-type">{item.type}{deadlinePassed(item) && " / Closed"}</span><strong>{item.title}</strong>
               <span>{[item.organizerName, item.location].filter(Boolean).join(' / ')}</span><i className="bi bi-arrow-right" aria-hidden="true" />
             </Link></li>
-          ))}</ul> : <p className="board-message">There are no open listings right now. You can build your profile and prepare your resume while you wait.</p>)}
+          ))}</ul> : <p className="board-message">No opportunities have been published yet. You can build your profile and prepare your resume while you wait.</p>)}
         </section>
 
         <section className="journey-section" aria-labelledby="journey-title">
@@ -142,7 +142,7 @@ export default function Home() {
               <p>Start with your experience. Use your profile to decide where to apply and what to learn next.</p>
             </div>
             <div className="landing-career-list">
-              <div><i className="bi bi-file-earmark-person" aria-hidden="true" /><div><h3>Résumé builder</h3><p>Turn your profile, projects, and skills into a résumé you can export.</p><Link to="/resume">Build your resume <i className="bi bi-arrow-right" aria-hidden="true" /></Link></div></div>
+              <div><i className="bi bi-file-earmark-person" aria-hidden="true" /><div><h3>Resume builder</h3><p>Turn your profile, projects, and skills into a resume you can export.</p><Link to="/resume">Build your resume <i className="bi bi-arrow-right" aria-hidden="true" /></Link></div></div>
               <div><i className="bi bi-signpost-split" aria-hidden="true" /><div><h3>Career recommendations</h3><p>Explore roles that use the skills you already have.</p><Link to="/ai/career-role">Explore career paths <i className="bi bi-arrow-right" aria-hidden="true" /></Link></div></div>
               <div><i className="bi bi-map" aria-hidden="true" /><div><h3>Skill gaps and learning roadmaps</h3><p>Compare your skills with a target role and plan what to learn next.</p><Link to="/ai/skill-gap">Review your skills <i className="bi bi-arrow-right" aria-hidden="true" /></Link></div></div>
             </div>

@@ -146,7 +146,7 @@ export default function StudentProfile() {
           </div>
         )}
 
-        <PageHeading title="My profile" description="Keep your education, skills, and projects current for your résumé and applications.">
+        <PageHeading title="My profile" description="Keep your education, skills, and projects current for your resume and applications.">
           <button type="button" className="btn btn-primary" onClick={editMode ? cancelEditing : beginEditing}>
             <i className={`bi ${editMode ? 'bi-eye' : 'bi-pencil-square'} me-1`} aria-hidden="true" />
             {editMode ? 'View profile' : 'Edit profile'}

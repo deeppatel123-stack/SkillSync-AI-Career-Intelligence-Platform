@@ -59,10 +59,10 @@ function ApplicationDetailsModal({ application, opportunity, onClose, isOrganize
           <p className="mb-0">{[details.university, details.course, details.cgpa ? `CGPA ${details.cgpa}` : ''].filter(Boolean).join(' · ')}</p>
         </section>
         <section className="col-md-6">
-          <h3>Résumé and links</h3>
+          <h3>Resume and links</h3>
           {details.resume ? <a href={applicationApi.resumeUrl(application.id)} className="btn btn-sm btn-outline-primary mb-2">
-            <i className="bi bi-download me-1" aria-hidden="true" /> Download résumé
-          </a> : <p className="text-muted">No résumé attached.</p>}
+            <i className="bi bi-download me-1" aria-hidden="true" /> Download resume
+          </a> : <p className="text-muted">No resume attached.</p>}
           <dl className="workspace-application-links">
             {Object.entries({ GitHub: details.github, LinkedIn: details.linkedin, Portfolio: details.portfolio })
               .filter(([, value]) => value)

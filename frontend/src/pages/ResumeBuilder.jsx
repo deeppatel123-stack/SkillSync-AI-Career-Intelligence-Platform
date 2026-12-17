@@ -44,7 +44,7 @@ export default function ResumeBuilder() {
   return (
     <AppLayout role="student">
       <div className="container-fluid px-3" style={{ maxWidth: 900, margin: '0 auto' }}>
-        <PageHeading title="Résumé builder" description="Review the résumé generated from your profile, then print it or save it as a PDF.">
+        <PageHeading title="Resume builder" description="Review the resume generated from your profile, then print it or save it as a PDF.">
           <Link to="/student/profile" className="btn btn-outline-primary">Edit profile</Link>
           <button type="button" className="btn btn-primary" onClick={() => window.print()}>
             <i className="bi bi-printer me-1" /> Print / Save PDF

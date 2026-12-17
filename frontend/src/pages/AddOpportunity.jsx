@@ -1,3 +1,4 @@
+import FormSection from '../components/FormSection';
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
@@ -79,6 +80,7 @@ export default function AddOpportunity() {
         <div className="form-card">
           {error && <div className="alert alert-danger">{error}</div>}
           <form onSubmit={handleSubmit}>
+            <FormSection title="Listing details" icon="briefcase">
             <div className="form-group">
               <label htmlFor="title">
                 Title <span className="required">*</span>
@@ -106,6 +108,8 @@ export default function AddOpportunity() {
               <textarea id="description" name="description" value={form.description} onChange={handleChange} placeholder="Provide detailed information about this opportunity..." required />
             </div>
 
+            </FormSection>
+            <FormSection title="Time and place" icon="calendar3">
             <div className="form-row">
               <div className="form-group">
                 <label htmlFor="deadline">
@@ -119,6 +123,8 @@ export default function AddOpportunity() {
               </div>
             </div>
 
+            </FormSection>
+            <FormSection title="What applicants should know" icon="person-check">
             <div className="form-group">
               <label htmlFor="requirements">Requirements</label>
               <textarea id="requirements" name="requirements" value={form.requirements} onChange={handleChange} placeholder="List the requirements, qualifications, or prerequisites..." />
@@ -129,7 +135,8 @@ export default function AddOpportunity() {
               <textarea id="benefits" name="benefits" value={form.benefits} onChange={handleChange} placeholder="List benefits, perks, or what participants will gain..." />
             </div>
 
-            <div className="form-actions mt-4">
+            </FormSection>
+            <div className="editor-actions">
               <button type="submit" className="btn-primary-custom" disabled={loading || fetching}>
                 <i className="bi bi-check-circle" /> {loading ? (isEdit ? 'Updating...' : 'Posting...') : (isEdit ? 'Update Opportunity' : 'Post Opportunity')}
               </button>

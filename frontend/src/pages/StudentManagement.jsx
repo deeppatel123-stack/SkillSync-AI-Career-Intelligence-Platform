@@ -43,18 +43,18 @@ export default function StudentManagement() {
         {error && <p role="alert" className="alert alert-danger">{error}</p>}
         {/* Filter Controls */}
         <div className="card shadow-sm border-0 mb-4 p-3 bg-white">
-          <form onSubmit={handleSearchSubmit} className="row g-3">
+          <form onSubmit={handleSearchSubmit} className="directory-controls">
             <div className="col-md-3">
-              <label className="form-label small fw-semibold text-muted">Search Student / Skill</label>
+              <label htmlFor="directory-name" className="form-label small fw-semibold text-muted">Search by name or skill</label>
               <div className="input-group">
-                <input
+                <input id="directory-name"
                   type="text"
                   className="form-control"
                   placeholder="Name, email, or skill..."
                   value={search}
                   onChange={e => setSearch(e.target.value)}
                 />
-                <button className="btn btn-primary" type="submit"><i className="bi bi-search" /></button>
+                <button className="btn btn-primary" aria-label="Search students" type="submit"><i className="bi bi-search" /></button>
               </div>
             </div>
 

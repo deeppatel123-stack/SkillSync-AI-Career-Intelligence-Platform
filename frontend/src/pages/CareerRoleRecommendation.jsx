@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from 'react';
+import FormSection from '../components/FormSection';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import PageHeading from '../components/PageHeading';
@@ -88,6 +89,7 @@ export default function CareerRoleRecommendation() {
                 </div>
               ) : (
               <form onSubmit={handleSubmit}>
+                <FormSection title="Experience" icon="person-vcard">
                 <div className="row g-4">
                   <div className="col-md-4">
                     <label htmlFor="careerrolerecommendation-projects-count" className="ai-form-label">Projects Count</label>
@@ -113,6 +115,9 @@ export default function CareerRoleRecommendation() {
                       placeholder="Number of certifications"
                     />
                   </div>
+                </div></FormSection>
+                <FormSection title="Career interests" icon="compass">
+                <div className="row g-3">
                   <div className="col-md-6">
                     <label htmlFor="careerrolerecommendation-interested-domain" className="ai-form-label">Interested Domain *</label>
                     <select id="careerrolerecommendation-interested-domain"
@@ -135,6 +140,7 @@ export default function CareerRoleRecommendation() {
                   </div>
                 </div>
 
+                </FormSection>
                 <button type="submit" className="ai-btn-primary mt-3" disabled={loading || !interestedDomain}>
                   {loading ? 'Recommending...' : 'Get AI Recommendation'}
                 </button>

@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from 'react';
+import FormSection from '../components/FormSection';
+import { useState, useEffect } from 'react';
 import AppLayout from '../components/AppLayout';
 import PageHeading from '../components/PageHeading';
 import SkillSelector from '../components/SkillSelector';
@@ -58,6 +59,7 @@ export default function SkillGapAnalysis() {
           <div className="col-12">
             <div className="ai-card">
               <form onSubmit={handleSubmit}>
+                <FormSection title="Career target" icon="bullseye">
                 <div className="row g-4">
                   <div className="col-md-6">
                     <label htmlFor="skillgapanalysis-target-career-role" className="ai-form-label">Target Career Role *</label>
@@ -73,6 +75,9 @@ export default function SkillGapAnalysis() {
                       ))}
                     </select>
                   </div>
+                </div></FormSection>
+                <FormSection title="Skills to compare" icon="compass">
+                <div className="row g-3">
                   <div className="col-12">
                     <SkillSelector value={skills} onChange={setSkills} />
                     <p className="text-muted mt-2" style={{ fontSize: 13 }}>
@@ -81,6 +86,7 @@ export default function SkillGapAnalysis() {
                   </div>
                 </div>
 
+                </FormSection>
                 <button type="submit" className="ai-btn-primary mt-3" disabled={loading || !targetRole}>
                   {loading ? 'Analyzing...' : 'Analyze Skill Gap'}
                 </button>

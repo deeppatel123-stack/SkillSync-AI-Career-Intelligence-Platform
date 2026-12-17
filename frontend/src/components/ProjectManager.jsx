@@ -50,30 +50,30 @@ export default function ProjectManager({ value = [], onChange, label = 'Projects
             <div
               key={index}
               style={{
-                background: '#f7fafc', border: '1px solid #e2e8f0',
+                background: 'var(--bg-secondary)', border: '1px solid var(--border)',
                 borderRadius: 8, padding: '10px 14px', marginBottom: 8,
                 display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start',
               }}
             >
               <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 600, fontSize: 14, color: '#1a202c' }}>
+                <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--text-primary)' }}>
                   {proj.title}
                 </div>
                 {proj.technologies && (
-                  <div style={{ fontSize: 13, color: '#718096', marginTop: 2 }}>
+                  <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 2 }}>
                     Tech: {proj.technologies}
                   </div>
                 )}
                 <div style={{ display: 'flex', gap: 12, marginTop: 4 }}>
                   {proj.githubLink && (
                     <a href={proj.githubLink} target="_blank" rel="noreferrer"
-                      style={{ fontSize: 12, color: '#4299e1' }}>
+                      style={{ fontSize: 12, color: 'var(--accent-deeper)' }}>
                       <i className="bi bi-github" /> GitHub
                     </a>
                   )}
                   {proj.liveLink && (
                     <a href={proj.liveLink} target="_blank" rel="noreferrer"
-                      style={{ fontSize: 12, color: '#38a169' }}>
+                      style={{ fontSize: 12, color: 'var(--accent-deeper)' }}>
                       <i className="bi bi-box-arrow-up-right" /> Live
                     </a>
                   )}
@@ -97,10 +97,7 @@ export default function ProjectManager({ value = [], onChange, label = 'Projects
 
       {/* Add new project form */}
       {showForm ? (
-        <div style={{
-          background: '#fff', border: '1px solid #4299e1', borderRadius: 8,
-          padding: 16, marginTop: 8,
-        }}>
+        <div className="record-editor">
           {error && <p role="alert" className="text-danger">{error}</p>}
           <div className="row g-2">
             <label className="col-12"><span className="ai-form-label">Project title (required)</span>
@@ -160,21 +157,7 @@ export default function ProjectManager({ value = [], onChange, label = 'Projects
         <button
           type="button"
           onClick={() => setShowForm(true)}
-          style={{
-            width: '100%',
-            padding: '10px 16px',
-            fontSize: 14,
-            fontWeight: 600,
-            background: '#f7fafc',
-            color: '#4299e1',
-            border: '2px dashed #cbd5e0',
-            borderRadius: 8,
-            cursor: 'pointer',
-            transition: 'all 0.2s',
-            marginTop: 4,
-          }}
-          onMouseEnter={(e) => { e.currentTarget.style.background = '#ebf8ff'; e.currentTarget.style.borderColor = '#90cdf4'; }}
-          onMouseLeave={(e) => { e.currentTarget.style.background = '#f7fafc'; e.currentTarget.style.borderColor = '#cbd5e0'; }}
+          className="record-add"
         >
           <i className="bi bi-plus-circle me-1" /> Add Project
         </button>

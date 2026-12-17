@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AuthNavbar from '../components/AuthNavbar';
-import AuthSidePanel from '../components/AuthSidePanel';
 import { authApi } from '../utils/api';
 import { setSession } from '../utils/userSession';
 
@@ -36,19 +35,9 @@ export default function AdminLogin() {
         <div className="container">
           <div className="row justify-content-center">
             <div className="col-lg-10">
-              <div className="auth-container">
+              <div className="auth-container auth-sheet signin-sheet">
                 <div className="row g-0">
-                  <AuthSidePanel
-                    title="Admin Portal Access"
-                    description="Secure login for platform administrators to manage the entire SkillSync system."
-                    features={[
-                      { icon: 'bi-shield-lock', text: 'Platform Management' },
-                      { icon: 'bi-people', text: 'User Administration' },
-                      { icon: 'bi-bar-chart', text: 'Analytics & Reports' },
-                    ]}
-                  />
-
-                  <div className="col-md-7">
+                  <div className="col-12">
                     <div className="auth-card">
                       <div className="auth-header">
                         <h1>Admin sign in</h1>

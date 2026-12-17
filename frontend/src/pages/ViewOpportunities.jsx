@@ -84,11 +84,14 @@ function OpportunityDialog({ opportunity, isStudent, applied, onApplied, onClose
           <form className="workspace-application-form" onSubmit={submit}>
             <h3>Apply for this opportunity</h3>
             <p>Your application will use the contact and education details in your profile.</p>
+            <div className="application-materials"><div>
             <label htmlFor="application-note">Message to the organizer <span>(optional)</span></label>
             <textarea id="application-note" className="form-control" name="coverLetter" rows={3} maxLength={2000} />
-            <label htmlFor="application-resume">Résumé <span>(optional)</span></label>
+            </div><div className="application-attachment">
+            <label htmlFor="application-resume"><i className="bi bi-paperclip" aria-hidden="true" /> Résumé <span>(optional)</span></label>
             <input className="form-control" id="application-resume" type="file" name="resume" accept=".pdf,.doc,.docx" aria-describedby="resume-file-hint" />
             <small id="resume-file-hint">PDF, DOC, or DOCX up to 5 MB.</small>
+            </div></div>
             {error && <p className="alert alert-danger mb-0" role="alert">{error}</p>}
             <button className="btn btn-primary" type="submit" disabled={submitting}>{submitting ? 'Submitting…' : 'Submit application'}</button>
           </form>

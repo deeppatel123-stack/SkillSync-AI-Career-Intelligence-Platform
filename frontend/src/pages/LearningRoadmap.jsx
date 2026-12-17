@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from 'react';
+import FormSection from '../components/FormSection';
+import { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
 import PageHeading from '../components/PageHeading';
@@ -56,6 +57,7 @@ export default function LearningRoadmap() {
           <div className="col-12">
             <div className="ai-card">
               <form onSubmit={handleSubmit}>
+                <FormSection title="Learning goal" icon="signpost-split">
                 <div className="row g-3">
                   <div className="col-md-8">
                     <label htmlFor="learningroadmap-select-career" className="ai-form-label">Select Career</label>
@@ -81,6 +83,7 @@ export default function LearningRoadmap() {
                     </button>
                   </div>
                 </div>
+                </FormSection>
               </form>
 
               {error && <div className="ai-error">{error}</div>}

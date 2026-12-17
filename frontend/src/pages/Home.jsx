@@ -1,4 +1,5 @@
-﻿import { categories, usePublicOpenings } from '../utils/publicOpenings';
+import { useState } from 'react';
+import { categories, usePublicOpenings } from '../utils/publicOpenings';
 import { Link, useNavigate } from 'react-router-dom';
 import PublicNavbar from '../components/PublicNavbar';
 import Footer from '../components/Footer';
@@ -26,6 +27,7 @@ const portals = [
 export default function Home() {
   const navigate = useNavigate();
   const session = getSession();
+  const [portal, setPortal] = useState(() => portals.find(item => item.id === session?.role) || portals[0]);
   const { openings, status, retry } = usePublicOpenings();
   function search(event) {
     event.preventDefault();
@@ -46,16 +48,21 @@ export default function Home() {
             <div className="discovery-copy">
               <h1 id="landing-title">Where campus meets <em>opportunity.</em></h1>
               <p>Find your first role, join a campus event, or bring your next hire onto the team.</p>
+              <Link className="landing-button landing-button-light" to="/explore">Browse opportunities <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
             </div>
-            <form className="discovery-search" role="search" onSubmit={search}>
-              <label htmlFor="home-query">Keywords or location</label>
-              <input id="home-query" type="search" name="q" placeholder="Role, organization, or city" />
-              <label htmlFor="home-type">Opportunity type</label>
-              <select id="home-type" name="type"><option value="">All opportunities</option>
-                {categories.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-              </select>
-              <button className="landing-button" type="submit"><i className="bi bi-search" aria-hidden="true" /> Search opportunities</button>
-            </form>
+            <aside className="hero-workspace-card" aria-label="Explore a workspace">
+              <header><i className="bi bi-intersect" aria-hidden="true" /> Workspace guide</header>
+              <div className="hero-role-options">{portals.map(item =>
+                <button type="button" key={item.id} aria-pressed={item.id === portal.id} onClick={() => setPortal(item)}>{item.title}</button>
+              )}</div>
+              <div className="hero-guide-body" aria-live="polite">
+                <h2>{portal.id === 'student' ? 'Your career workspace' : portal.id === 'college' ? 'Your placement workspace' : 'Your hiring workspace'}</h2>
+                <ul>{portal.steps.map(([icon, label]) => <li key={label}><i className={'bi bi-' + icon} aria-hidden="true" />{label}</li>)}</ul>
+                <Link className="landing-role-link" to={session?.role === portal.id ? getDashboardPath(portal.id) : '/register?role=' + portal.id}>
+                  {session?.role === portal.id ? 'Open your workspace' : portal.action} <i className="bi bi-arrow-right" aria-hidden="true" />
+                </Link>
+              </div>
+            </aside>
           </div>
         </section>
 
@@ -73,6 +80,15 @@ export default function Home() {
             <div><h2 id="board-heading">Open for applications</h2><p>Current openings from colleges and hiring teams.</p></div>
             <Link className="landing-role-link" to="/explore">View all opportunities <i className="bi bi-arrow-right" aria-hidden="true" /></Link>
           </header>
+            <form className="discovery-search board-search" role="search" onSubmit={search}>
+              <label htmlFor="home-query">Keywords or location</label>
+              <input id="home-query" type="search" name="q" placeholder="Role, organization, or city" />
+              <label htmlFor="home-type">Opportunity type</label>
+              <select id="home-type" name="type"><option value="">All opportunities</option>
+                {categories.map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+              <button className="landing-button" type="submit"><i className="bi bi-search" aria-hidden="true" /> Search opportunities</button>
+            </form>
           {status === 'loading' && <p className="board-message" role="status">Loading openings...</p>}
           {status === 'error' && <div className="board-message" role="alert">We could not load openings. <button className="landing-button landing-button-outline" onClick={retry}>Try again</button></div>}
           {status === 'loaded' && (openings.length ? <ul className="opening-list">{openings.slice(0, 4).map(item => (

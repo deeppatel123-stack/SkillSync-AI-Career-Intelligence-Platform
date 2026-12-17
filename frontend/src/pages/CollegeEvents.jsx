@@ -1,4 +1,5 @@
-﻿import { useEffect, useState } from 'react';
+import FormSection from '../components/FormSection';
+import { useEffect, useState } from 'react';
 import AppLayout from '../components/AppLayout';
 import PageHeading from '../components/PageHeading';
 import { collegeApi } from '../utils/api';
@@ -63,19 +64,25 @@ export default function CollegeEvents() {
         <div className="col-lg-5">
           <form className="card card-body" onSubmit={createEvent}>
             <h2 className="h5 mb-3">Publish an event</h2>
+            <FormSection title="Event details" icon="calendar-plus">
             <label htmlFor="event-title" className="form-label">Event name</label>
             <input id="event-title" name="title" className="form-control mb-3" required maxLength={120} />
             <label htmlFor="event-type" className="form-label">Event type</label>
             <select id="event-type" name="type" className="form-select mb-3">
               {eventTypes.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
             </select>
+            </FormSection>
+            <FormSection title="Time and place" icon="geo-alt">
             <label htmlFor="event-date" className="form-label">Date</label>
             <input id="event-date" type="date" name="eventDate" className="form-control mb-3" required />
             <label htmlFor="event-location" className="form-label">Location</label>
             <input id="event-location" name="location" className="form-control mb-3" required maxLength={160} />
+            </FormSection>
+            <FormSection title="Event overview" icon="card-text">
             <label htmlFor="event-description" className="form-label">Description</label>
             <textarea id="event-description" name="description" className="form-control mb-3" required maxLength={2000} rows={3} />
-            <button className="btn btn-primary align-self-start" disabled={saving} type="submit">
+            </FormSection>
+            <button className="btn btn-primary align-self-start mt-3" disabled={saving} type="submit">
               {saving ? 'Publishing…' : 'Publish event'}
             </button>
           </form>

@@ -1,3 +1,4 @@
+import FormSection from '../components/FormSection';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AppLayout from '../components/AppLayout';
@@ -808,6 +809,7 @@ export default function AdminDashboard() {
           </div>
 
           <div className="card-body-custom">
+            <FormSection title="Account identity" icon="person-vcard">
             <div className="profile-form-grid">
               <div className="form-group">
                 <label htmlFor="adminName">Full Name</label>
@@ -850,6 +852,9 @@ export default function AdminDashboard() {
                 />
               </div>
 
+            </div></FormSection>
+            <FormSection title="Account access" icon="shield-lock">
+            <div className="profile-form-grid">
               <div className="form-group">
                 <label htmlFor="adminRole">Role</label>
                 <input type="text" id="adminRole" className="form-control-custom" value={profile.role} disabled />
@@ -861,8 +866,9 @@ export default function AdminDashboard() {
               </div>
             </div>
 
+            </FormSection>
             {profileEditing && (
-              <div className="mt-4 d-flex gap-3">
+              <div className="editor-actions">
                 <button
                   type="button"
                   className="btn-save"

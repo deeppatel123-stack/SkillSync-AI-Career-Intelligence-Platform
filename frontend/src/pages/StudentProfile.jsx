@@ -1,3 +1,4 @@
+import FormSection from '../components/FormSection';
 import { useEffect, useState } from 'react';
 import AppLayout from '../components/AppLayout';
 import PageHeading from '../components/PageHeading';
@@ -20,6 +21,7 @@ export default function StudentProfile() {
     github: '', linkedin: '', portfolio: '', bio: '', recruiterVisible: false,
   });
 
+  const [beforeEditing, setBeforeEditing] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [editMode, setEditMode] = useState(false);
@@ -68,6 +70,16 @@ export default function StudentProfile() {
     } finally {
       setSaving(false);
     }
+  }
+
+  function beginEditing() {
+    setBeforeEditing(profile);
+    setEditMode(true);
+  }
+
+  function cancelEditing() {
+    setProfile(beforeEditing);
+    setEditMode(false);
   }
 
   function handleChange(e) {
@@ -135,7 +147,7 @@ export default function StudentProfile() {
         )}
 
         <PageHeading title="My profile" description="Keep your education, skills, and projects current for your résumé and applications.">
-          <button type="button" className="btn btn-primary" onClick={() => setEditMode(!editMode)}>
+          <button type="button" className="btn btn-primary" onClick={editMode ? cancelEditing : beginEditing}>
             <i className={`bi ${editMode ? 'bi-eye' : 'bi-pencil-square'} me-1`} aria-hidden="true" />
             {editMode ? 'View profile' : 'Edit profile'}
           </button>
@@ -162,9 +174,17 @@ export default function StudentProfile() {
             </div>
 
             <form onSubmit={handleSubmit}>
-              <h5 className="fw-bold mt-2 mb-3" style={{ color: 'var(--accent-deeper)' }}>
-                <i className="bi bi-person-lines-fill me-2" />Personal Information
-              </h5>
+              <nav className="editor-jumps" aria-label="Profile sections">
+                <a href="#profile-person-lines-fill">Contact</a>
+                <a href="#profile-book-fill">Education</a>
+                <a href="#profile-tools">Skills</a>
+                <a href="#profile-code-square">Projects</a>
+                <a href="#profile-briefcase-fill">Internships</a>
+                <a href="#profile-chat-dots-fill">Languages</a>
+                <a href="#profile-link-45deg">Links</a>
+                <a href="#profile-quote">Bio</a>
+              </nav>
+              <FormSection id="profile-person-lines-fill" title="Personal Information" icon="person-lines-fill">
               <div className="row g-3">
                 <div className="col-md-4">
                   <label htmlFor="studentprofile-full-name" className="ai-form-label">Full Name *</label>
@@ -205,9 +225,8 @@ export default function StudentProfile() {
                 </div>
               </div>
 
-              <h5 className="fw-bold mt-4 mb-3" style={{ color: 'var(--accent-deeper)' }}>
-                <i className="bi bi-book-fill me-2" />Education
-              </h5>
+               </FormSection>
+              <FormSection id="profile-book-fill" title="Education" icon="book-fill">
               <div className="row g-3">
                 <div className="col-md-4">
                   <label htmlFor="studentprofile-college-name" className="ai-form-label">College Name</label>
@@ -235,24 +254,20 @@ export default function StudentProfile() {
                 </div>
               </div>
 
-              <h5 className="fw-bold mt-4 mb-3" style={{ color: 'var(--accent-deeper)' }}>
-                <i className="bi bi-tools me-2" />Skills
-              </h5>
+               </FormSection>
+              <FormSection id="profile-tools" title="Skills" icon="tools">
               <SkillSelector value={profile.skills} onChange={(val) => setProfile({ ...profile, skills: val })} />
 
-              <h5 className="fw-bold mt-4 mb-3" style={{ color: 'var(--accent-deeper)' }}>
-                <i className="bi bi-code-square me-2" />Projects
-              </h5>
+               </FormSection>
+              <FormSection id="profile-code-square" title="Projects" icon="code-square">
               <ProjectManager value={profile.projects} onChange={(val) => setProfile({ ...profile, projects: val })} />
 
-              <h5 className="fw-bold mt-4 mb-3" style={{ color: 'var(--accent-deeper)' }}>
-                <i className="bi bi-briefcase-fill me-2" />Internships
-              </h5>
+               </FormSection>
+              <FormSection id="profile-briefcase-fill" title="Internships" icon="briefcase-fill">
               <InternshipManager value={profile.internships} onChange={(val) => setProfile({ ...profile, internships: val })} />
 
-              <h5 className="fw-bold mt-4 mb-3" style={{ color: 'var(--accent-deeper)' }}>
-                <i className="bi bi-chat-dots-fill me-2" />Languages
-              </h5>
+               </FormSection>
+              <FormSection id="profile-chat-dots-fill" title="Languages" icon="chat-dots-fill">
               <div className="ai-skills-container mb-3">
                 {languageOptions.map((lang) => (
                   <button type="button" aria-pressed={profile.languages.includes(lang)} key={lang} onClick={() => toggleLanguage(lang)}
@@ -263,9 +278,8 @@ export default function StudentProfile() {
                 ))}
               </div>
 
-              <h5 className="fw-bold mt-4 mb-3" style={{ color: 'var(--accent-deeper)' }}>
-                <i className="bi bi-link-45deg me-2" />Social Links
-              </h5>
+               </FormSection>
+              <FormSection id="profile-link-45deg" title="Social Links" icon="link-45deg">
               <div className="row g-3">
                 <div className="col-md-4">
                   <label htmlFor="studentprofile-github-url" className="ai-form-label">GitHub URL</label>
@@ -281,10 +295,9 @@ export default function StudentProfile() {
                 </div>
               </div>
 
-              <h5 className="fw-bold mt-4 mb-3" style={{ color: 'var(--accent-deeper)' }}>
-                <i className="bi bi-quote me-2" />About / Bio
-              </h5>
-              <textarea className="ai-form-input" name="bio" value={profile.bio} onChange={handleChange} rows="3"
+               </FormSection>
+              <FormSection id="profile-quote" title="About / Bio" icon="quote">
+              <textarea aria-label="Biography" className="ai-form-input" name="bio" value={profile.bio} onChange={handleChange} rows="3"
                 placeholder="Write a short bio about yourself..." style={{ minHeight: 80 }} />
 
               <div className="form-check mt-4">
@@ -296,11 +309,12 @@ export default function StudentProfile() {
                 </label>
               </div>
 
-              <div className="mt-4 d-flex gap-2">
+              </FormSection>
+              <div className="editor-actions">
                 <button type="submit" className="ai-btn-primary" disabled={saving}>
                   {saving ? <><i className="bi bi-arrow-repeat me-1" /> Saving...</> : <><i className="bi bi-check-lg me-1" /> Save Profile</>}
                 </button>
-                <button type="button" className="ai-btn-secondary" onClick={() => setEditMode(false)}>Cancel</button>
+                <button type="button" className="ai-btn-secondary" onClick={cancelEditing}>Cancel</button>
               </div>
             </form>
           </div>
@@ -499,7 +513,7 @@ export default function StudentProfile() {
                 </div>
                 <h5 style={{ color: 'var(--text-muted)' }}>No profile details yet</h5>
                 <p style={{ color: 'var(--text-muted)', marginBottom: 20 }}>Fill in your profile to showcase your skills and experience.</p>
-                <button className="ai-btn-primary" onClick={() => setEditMode(true)}>
+                <button className="ai-btn-primary" onClick={beginEditing}>
                   <i className="bi bi-pencil-square me-1" /> Complete Profile
                 </button>
               </div>

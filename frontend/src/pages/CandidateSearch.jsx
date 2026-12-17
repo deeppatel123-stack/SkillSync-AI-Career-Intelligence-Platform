@@ -1,3 +1,4 @@
+import FormSection from '../components/FormSection';
 import { useEffect, useState } from 'react';
 import AppLayout from '../components/AppLayout';
 import PageHeading from '../components/PageHeading';
@@ -85,7 +86,7 @@ export default function CandidateSearch() {
 
         {/* Search Controls */}
         <div className="card shadow-sm border-0 mb-4 p-3 bg-white">
-          <form onSubmit={handleSearchSubmit} className="row g-3">
+          <form onSubmit={handleSearchSubmit} className="directory-controls">
             <div className="col-md-4">
               <label htmlFor="candidate-skills" className="form-label small fw-semibold text-muted">Skills (comma separated)</label>
               <input
@@ -208,7 +209,7 @@ export default function CandidateSearch() {
           }}>
                 <form onSubmit={handleScheduleInterview}>
                   {scheduleError && <p className="alert alert-danger" role="alert">{scheduleError}</p>}
-                  <div>
+                  <FormSection title="Interview schedule" icon="calendar3">
                     <div className="mb-3">
                       <label htmlFor="interview-position" className="form-label fw-semibold">Position</label>
                       <input id="interview-position" type="text" className="form-control" required value={scheduleForm.jobTitle} onChange={e => setScheduleForm({...scheduleForm, jobTitle: e.target.value})} />
@@ -226,6 +227,8 @@ export default function CandidateSearch() {
                         <option value="final">Final Round</option>
                       </select>
                     </div>
+                  </FormSection>
+                  <FormSection title="Candidate instructions" icon="chat-left-text">
                     <div className="mb-3">
                       <label htmlFor="interview-link" className="form-label fw-semibold">Meeting link</label>
                       <input id="interview-link" type="url" className="form-control" placeholder="Meeting URL" value={scheduleForm.meetingLink} onChange={e => setScheduleForm({...scheduleForm, meetingLink: e.target.value})} />
@@ -234,8 +237,8 @@ export default function CandidateSearch() {
                       <label htmlFor="interview-notes" className="form-label fw-semibold">Notes for the candidate</label>
                       <textarea id="interview-notes" className="form-control" rows="2" placeholder="Interview format or preparation instructions" value={scheduleForm.notes} onChange={e => setScheduleForm({...scheduleForm, notes: e.target.value})} />
                     </div>
-                  </div>
-                  <button type="submit" className="btn btn-primary" disabled={scheduling}>{scheduling ? 'Scheduling…' : 'Schedule and notify candidate'}</button>
+                  </FormSection>
+                  <button type="submit" className="btn btn-primary mt-3" disabled={scheduling}>{scheduling ? 'Scheduling…' : 'Schedule and notify candidate'}</button>
                 </form>
           </WorkspaceDialog>
         )}

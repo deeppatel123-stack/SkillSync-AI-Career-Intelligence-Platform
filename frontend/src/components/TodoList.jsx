@@ -61,10 +61,11 @@ export default function TodoList() {
         </div>
       </div>
 
-      <form onSubmit={addTask} style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
+      <form className="task-composer" onSubmit={addTask}>
+        <label htmlFor="new-task">New task</label>
         <input
           className="ai-form-input"
-          aria-label="New task"
+          id="new-task"
           placeholder="Add a new task..."
           value={title}
           onChange={(e) => setTitle(e.target.value)}

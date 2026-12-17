@@ -1,3 +1,4 @@
+import FormSection from '../components/FormSection';
 import { useEffect, useState } from 'react';
 import AppLayout from '../components/AppLayout';
 import PageHeading from '../components/PageHeading';
@@ -180,6 +181,7 @@ export default function CampusDrives() {
                 </div>
                 <form onSubmit={handleCreateDrive}>
                   <div className="modal-body">
+                    <FormSection title="Hiring organization and role" icon="building">
                     <div className="row g-3">
                       <div className="col-md-6">
                         <label htmlFor="campusdrives-drive-title" className="form-label fw-semibold">Drive Title</label>
@@ -202,6 +204,9 @@ export default function CampusDrives() {
                           <option value="drive">Pool Drive</option>
                         </select>
                       </div>
+                    </div></FormSection>
+                    <FormSection title="Eligibility and schedule" icon="calendar3">
+                    <div className="row g-3">
                       <div className="col-md-4">
                         <label htmlFor="campusdrives-eligible-department" className="form-label fw-semibold">Eligible Department</label>
                         <input id="campusdrives-eligible-department" type="text" className="form-control" value={form.department} onChange={e => setForm({...form, department: e.target.value})} placeholder="Eligible departments" />
@@ -230,7 +235,7 @@ export default function CampusDrives() {
                         <label htmlFor="campusdrives-required-skills-comma-separated" className="form-label fw-semibold">Required Skills (Comma separated)</label>
                         <input id="campusdrives-required-skills-comma-separated" type="text" className="form-control" value={form.requiredSkills} onChange={e => setForm({...form, requiredSkills: e.target.value})} placeholder="Separate skills with commas" />
                       </div>
-                    </div>
+                    </div></FormSection>
                   </div>
                   <div className="modal-footer">
                     <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>Cancel</button>

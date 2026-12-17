@@ -1,7 +1,7 @@
+import FormSection from '../components/FormSection';
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import AuthNavbar from '../components/AuthNavbar';
-import AuthSidePanel from '../components/AuthSidePanel';
 import { authApi } from '../utils/api';
 import { getDashboardPath, isStudentReturnPath, setSession } from '../utils/userSession';
 
@@ -26,7 +26,7 @@ export default function Register() {
     }
     const password = e.target.password.value;
     const confirmPassword = e.target.confirmPassword.value;
-    const role = e.target.role.value;
+    const role = new FormData(e.currentTarget).get('role');
 
     if (password !== confirmPassword) {
       setError('Enter the same password in both fields.');
@@ -68,19 +68,9 @@ export default function Register() {
         <div className="container">
           <div className="row justify-content-center">
             <div className="col-lg-11">
-              <div className="auth-container">
+              <div className="auth-container auth-sheet signup-sheet">
                 <div className="row g-0">
-                  <AuthSidePanel
-                    title="Set up your workspace."
-                    description="Choose the account that matches how you’ll use SkillSync."
-                    features={[
-                      { icon: 'bi-mortarboard', text: 'Find and apply for roles as a student' },
-                      { icon: 'bi-buildings', text: 'Organize campus hiring as a college' },
-                      { icon: 'bi-briefcase', text: 'Post roles and review applications as a company' },
-                    ]}
-                  />
-
-                  <div className="col-md-7">
+                  <div className="col-12">
                     <div className="auth-card">
                       <div className="auth-header">
                         <h1>Create your account</h1>
@@ -90,6 +80,16 @@ export default function Register() {
                       {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
                       <form onSubmit={handleSubmit}>
+                        <fieldset className="account-choices">
+                          <legend>Choose your workspace</legend>
+                          <div>{[['student', 'Student', 'mortarboard'], ['college', 'College', 'buildings'], ['company', 'Company', 'briefcase']].map(([value, label, icon]) => (
+                            <label key={value}>
+                              <input type="radio" name="role" value={value} defaultChecked={initialRole === value} required />
+                              <i className={'bi bi-' + icon} aria-hidden="true" />{label}
+                            </label>
+                          ))}</div>
+                        </fieldset>
+                        <FormSection title="Account details" icon="person">
                         <div className="row g-3">
                           <div className="col-md-6">
                             <div className="input-group-custom">
@@ -117,21 +117,10 @@ export default function Register() {
                           </div>
                         </div>
 
-                        <div className="input-group-custom mt-3">
-                          <label htmlFor="role">
-                            <i className="bi bi-people-fill" /> Select Role
-                          </label>
-                          <select id="role" name="role" className="form-select" required defaultValue={initialRole}>
-                            <option value="">Select Role</option>
-                            <option value="student">Student</option>
-                            <option value="college">College</option>
-                            <option value="company">Company</option>
-                          </select>
-                          <small className="text-muted d-block mt-1">
-                            Choose College or Company to post and manage opportunities.
-                          </small>
-                        </div>
 
+
+                        </FormSection>
+                        <FormSection title="Password" icon="lock">
                         <div className="row g-3 mt-1">
                           <div className="col-md-6">
                             <div className="input-group-custom password-group">
@@ -187,6 +176,7 @@ export default function Register() {
                           </div>
                         </div>
 
+                        </FormSection>
                         <button type="submit" className="btn btn-primary w-100 mt-4 btn-auth" disabled={loading}>
                           <i className="bi bi-person-plus-fill" /> {loading ? 'Creating...' : 'Create Account'}
                         </button>

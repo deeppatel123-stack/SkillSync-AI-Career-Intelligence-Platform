@@ -278,3 +278,24 @@
 .journey-list h3 { margin: 12px 0 8px; font-size: 1.24rem; font-weight: 730; }
 .journey-list p { color: var(--landing-muted); line-height: 1.65; }
 @media(max-width: 760px) { .journey-list { grid-template-columns: 1fr; } }
+
+.discovery-inner { grid-template-columns: minmax(0,1.3fr) minmax(320px,.9fr); }
+.discovery-copy .landing-button { margin-top: 24px; }
+.hero-workspace-card { overflow: hidden; border: 1px solid #91a99a; border-radius: 16px; background: var(--landing-surface); color: var(--landing-ink); box-shadow: 0 8px 0 #93ad961f, 0 24px 56px #0a241e45; }
+.hero-workspace-card header { display: flex; align-items: center; gap: 9px; background: #253b33; color: #fff7ec; padding: 15px 22px; font-weight: 680; }
+.hero-workspace-card header i { color: #e9bc89; }
+.hero-role-options { display: flex; flex-wrap: wrap; gap: 3px; margin: 20px 20px 0; padding: 4px; border-radius: 9px; background: var(--landing-muted-surface); }
+.hero-role-options button { flex: 1; padding: 8px 5px; border: 0; border-radius: 6px; font-weight: 650; background: transparent; color: var(--landing-muted); }
+.hero-role-options button[aria-pressed="true"] { background: var(--landing-surface); color: var(--landing-accent); box-shadow: 0 1px 4px #14281e24; }
+.hero-guide-body { padding: 20px; }
+.hero-guide-body h2 { font-size: clamp(1.7rem, 3vw, 2.45rem); }
+.hero-guide-body ul { padding: 0; margin: 16px 0; list-style: none; }
+.hero-guide-body li { display: flex; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--landing-line); font-size: .93rem; }
+.hero-guide-body li i { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 7px; background: var(--landing-muted-surface); color: var(--landing-accent); }
+.discovery-search.board-search { grid-template-columns: 1.6fr 1fr auto; align-items: end; border: 1px solid var(--landing-line); box-shadow: none; padding: 18px; margin-bottom: 18px; gap: 6px 14px; }
+.board-search label:nth-of-type(2) { grid-column: 2; grid-row: 1; }
+.board-search :is(input,select,button) { grid-row: 2; min-height: 46px; margin: 0; }
+@media(max-width:760px) {
+  .discovery-inner, .discovery-search.board-search { grid-template-columns: minmax(0,1fr); }
+  .board-search label:nth-of-type(2), .board-search :is(input,select,button) { grid-area: auto; }
+}

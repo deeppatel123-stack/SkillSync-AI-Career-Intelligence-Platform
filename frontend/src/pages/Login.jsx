@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import AuthNavbar from '../components/AuthNavbar';
-import AuthSidePanel from '../components/AuthSidePanel';
 import { authApi } from '../utils/api';
 import { getDashboardPath, isStudentReturnPath, setSession } from '../utils/userSession';
 
@@ -43,19 +42,9 @@ export default function Login() {
         <div className="container">
           <div className="row justify-content-center">
             <div className="col-lg-10">
-              <div className="auth-container">
+              <div className="auth-container auth-sheet signin-sheet">
                 <div className="row g-0">
-                  <AuthSidePanel
-                    title="Pick up where you left off."
-                    description="Your opportunities, applications, and career tools are all in your workspace."
-                    features={[
-                      { icon: 'bi-check-circle-fill', text: 'Track your applications' },
-                      { icon: 'bi-check-circle-fill', text: 'Discover new opportunities' },
-                      { icon: 'bi-check-circle-fill', text: 'Connect with companies' },
-                    ]}
-                  />
-
-                  <div className="col-md-7">
+                  <div className="col-12">
                     <div className="auth-card">
                       <div className="auth-header">
                         <h1>Sign in to SkillSync</h1>

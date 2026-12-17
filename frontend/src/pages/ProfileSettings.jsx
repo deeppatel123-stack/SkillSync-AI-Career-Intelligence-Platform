@@ -1,3 +1,4 @@
+import FormSection from '../components/FormSection';
 import { useEffect, useState } from 'react';
 import AppLayout from '../components/AppLayout';
 import PageHeading from '../components/PageHeading';
@@ -64,6 +65,7 @@ export default function ProfileSettings() {
           </div>
 
           <div className="card-body-custom">
+            <FormSection title="Account identity" icon="person-vcard">
             <div className="profile-form-grid">
               <div className="form-group">
                 <label htmlFor="name">Full Name</label>
@@ -88,6 +90,9 @@ export default function ProfileSettings() {
                 <label htmlFor="userId">User ID</label>
                 <input type="text" id="userId" className="form-control-custom" value={form.userId} disabled />
               </div>
+            </div></FormSection>
+            <FormSection title="Contact and background" icon="chat-left-text">
+            <div className="profile-form-grid">
               <div className="form-group">
                 <label htmlFor="phone">Phone Number</label>
                 <input
@@ -133,8 +138,9 @@ export default function ProfileSettings() {
               </div>
             </div>
 
+            </FormSection>
             {editing && (
-              <div className="mt-4 d-flex gap-3">
+              <div className="editor-actions">
                 <button
                   type="button"
                   className="btn-save"
